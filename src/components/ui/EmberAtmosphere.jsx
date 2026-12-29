@@ -6,9 +6,9 @@ const PRESETS = {
     desktopCount: 28,
     mobileCount: 12,
     speed: 0.22,
-    glow: 'radial-gradient(ellipse 58% 52% at 24% 48%, rgba(255, 92, 34, 0.14), transparent 70%)',
+    glow: 'radial-gradient(ellipse 58% 52% at 24% 48%, rgba(143, 0, 255, 0.14), transparent 70%)',
     secondaryGlow:
-      'radial-gradient(ellipse 46% 42% at 78% 68%, rgba(255, 138, 62, 0.06), transparent 72%)',
+      'radial-gradient(ellipse 46% 42% at 78% 68%, rgba(255, 0, 245, 0.06), transparent 72%)',
     showOrbits: false,
     orbitOpacity: 0,
   },
@@ -16,9 +16,9 @@ const PRESETS = {
     desktopCount: 26,
     mobileCount: 12,
     speed: 0.19,
-    glow: 'radial-gradient(ellipse 54% 48% at 84% 26%, rgba(255, 94, 36, 0.1), transparent 70%)',
+    glow: 'radial-gradient(ellipse 54% 48% at 84% 26%, rgba(143, 0, 255, 0.1), transparent 70%)',
     secondaryGlow:
-      'radial-gradient(ellipse 48% 44% at 14% 74%, rgba(255, 152, 68, 0.06), transparent 72%)',
+      'radial-gradient(ellipse 48% 44% at 14% 74%, rgba(255, 0, 245, 0.06), transparent 72%)',
     showOrbits: true,
     orbitOpacity: 0.18,
   },
@@ -26,9 +26,9 @@ const PRESETS = {
     desktopCount: 34,
     mobileCount: 14,
     speed: 0.24,
-    glow: 'radial-gradient(ellipse 62% 56% at 68% 48%, rgba(255, 86, 32, 0.14), transparent 70%)',
+    glow: 'radial-gradient(ellipse 62% 56% at 68% 48%, rgba(143, 0, 255, 0.14), transparent 70%)',
     secondaryGlow:
-      'radial-gradient(ellipse 50% 46% at 18% 36%, rgba(255, 136, 56, 0.075), transparent 72%)',
+      'radial-gradient(ellipse 50% 46% at 18% 36%, rgba(255, 0, 245, 0.075), transparent 72%)',
     showOrbits: true,
     orbitOpacity: 0.22,
   },
@@ -36,9 +36,9 @@ const PRESETS = {
     desktopCount: 18,
     mobileCount: 8,
     speed: 0.16,
-    glow: 'radial-gradient(ellipse 50% 44% at 20% 50%, rgba(255, 94, 36, 0.085), transparent 72%)',
+    glow: 'radial-gradient(ellipse 50% 44% at 20% 50%, rgba(143, 0, 255, 0.085), transparent 72%)',
     secondaryGlow:
-      'radial-gradient(ellipse 44% 38% at 80% 44%, rgba(255, 148, 64, 0.045), transparent 74%)',
+      'radial-gradient(ellipse 44% 38% at 80% 44%, rgba(255, 0, 245, 0.045), transparent 74%)',
     showOrbits: false,
     orbitOpacity: 0,
   },
@@ -46,9 +46,9 @@ const PRESETS = {
     desktopCount: 24,
     mobileCount: 10,
     speed: 0.18,
-    glow: 'radial-gradient(ellipse 56% 48% at 50% 54%, rgba(255, 98, 38, 0.11), transparent 70%)',
+    glow: 'radial-gradient(ellipse 56% 48% at 50% 54%, rgba(143, 0, 255, 0.11), transparent 70%)',
     secondaryGlow:
-      'radial-gradient(ellipse 40% 34% at 18% 24%, rgba(255, 156, 72, 0.055), transparent 74%)',
+      'radial-gradient(ellipse 40% 34% at 18% 24%, rgba(255, 0, 245, 0.055), transparent 74%)',
     showOrbits: true,
     orbitOpacity: 0.15,
   },
@@ -56,9 +56,9 @@ const PRESETS = {
     desktopCount: 26,
     mobileCount: 10,
     speed: 0.17,
-    glow: 'radial-gradient(ellipse 64% 56% at 50% 62%, rgba(255, 92, 34, 0.15), transparent 70%)',
+    glow: 'radial-gradient(ellipse 64% 56% at 50% 62%, rgba(143, 0, 255, 0.15), transparent 70%)',
     secondaryGlow:
-      'radial-gradient(ellipse 44% 38% at 26% 24%, rgba(255, 152, 68, 0.065), transparent 74%)',
+      'radial-gradient(ellipse 44% 38% at 26% 24%, rgba(255, 0, 245, 0.065), transparent 74%)',
     showOrbits: true,
     orbitOpacity: 0.16,
   },
@@ -273,22 +273,22 @@ export default function EmberAtmosphere({ variant = 'about' }) {
               cy="460"
               rx="640"
               ry="310"
-              stroke="rgba(255, 118, 48, 0.28)"
+              stroke="rgba(143, 0, 255, 0.28)"
               strokeWidth="0.7"
               strokeDasharray="3 10"
               transform="rotate(-8 720 460)"
             />
             <defs>
               <linearGradient id="emberOrbitGrad1" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#FF6B2B" stopOpacity="0" />
-                <stop offset="35%" stopColor="#FF7A38" stopOpacity="0.65" />
-                <stop offset="68%" stopColor="#FFA45B" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#FF6B2B" stopOpacity="0" />
+                <stop offset="0%" stopColor="#8F00FF" stopOpacity="0" />
+                <stop offset="35%" stopColor="#FF00F5" stopOpacity="0.65" />
+                <stop offset="68%" stopColor="#E599FF" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#8F00FF" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="emberOrbitGrad2" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#FF5E24" stopOpacity="0" />
-                <stop offset="48%" stopColor="#FFA45B" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#FF5E24" stopOpacity="0" />
+                <stop offset="0%" stopColor="#8F00FF" stopOpacity="0" />
+                <stop offset="48%" stopColor="#E599FF" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="#8F00FF" stopOpacity="0" />
               </linearGradient>
             </defs>
           </svg>

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   ExternalLink,
@@ -17,15 +18,34 @@ import ProjectVisual from './ProjectVisual';
 export default function ProjectModal({ project, onClose }) {
   const [activeShotIndex, setActiveShotIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxClosing, setLightboxClosing] = useState(false);
+  const closeTimerRef = useRef(null);
 
   const screenshots = project?.screenshots || [];
   const totalShots = screenshots.length;
   const activeShot = screenshots[activeShotIndex];
 
+  const closeLightbox = useCallback(() => {
+    if (!lightboxOpen || lightboxClosing) return;
+    setLightboxClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setLightboxOpen(false);
+      setLightboxClosing(false);
+    }, 220);
+  }, [lightboxOpen, lightboxClosing]);
+
   useEffect(() => {
     setActiveShotIndex(0);
     setLightboxOpen(false);
+    setLightboxClosing(false);
   }, [project?.id]);
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    },
+    []
+  );
 
   const goPrev = useCallback(() => {
     if (totalShots <= 1) return;
@@ -44,7 +64,7 @@ export default function ProjectModal({ project, onClose }) {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (lightboxOpen) {
-          setLightboxOpen(false);
+          closeLightbox();
         } else {
           onClose();
         }
@@ -65,7 +85,7 @@ export default function ProjectModal({ project, onClose }) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [project, lightboxOpen, totalShots, goPrev, goNext, onClose]);
+  }, [project, lightboxOpen, totalShots, goPrev, goNext, closeLightbox, onClose]);
 
   if (!project) return null;
 
@@ -342,68 +362,88 @@ export default function ProjectModal({ project, onClose }) {
         </div>
       </div>
 
-      {/* Fullscreen Lightbox View */}
-      {lightboxOpen && activeShot?.src && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-8"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${project.title} image lightbox`}
-        >
+      {/* Fullscreen Lightbox View — portaled to document.body above every stacking context */}
+      {lightboxOpen &&
+        activeShot?.src &&
+        createPortal(
           <div
-            className="animate-modal-backdrop absolute inset-0 bg-[#030508]/95 backdrop-blur-xl"
-            onClick={() => setLightboxOpen(false)}
-          />
-
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close fullscreen image"
-            className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#0B1018]/90 text-white/85 transition hover:border-[#74D3C9]/50 hover:text-white sm:right-6 sm:top-6"
+            className={`fixed inset-0 z-[10000] flex flex-col items-center justify-center p-4 transition-opacity duration-200 ease-out sm:p-6 ${
+              lightboxClosing ? 'opacity-0' : 'opacity-100'
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${project.title} image lightbox`}
           >
-            <X className="h-5 w-5" />
-          </button>
-
-          {totalShots > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B1018]/90 text-white/85 transition hover:border-[#74D3C9]/50 hover:text-white sm:left-6"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next image"
-                className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0B1018]/90 text-white/85 transition hover:border-[#74D3C9]/50 hover:text-white sm:right-6"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
-
-          <div className="animate-modal-panel relative z-10 flex max-h-[90vh] max-w-[92vw] flex-col items-center gap-3">
-            <img
-              key={activeShot.src}
-              src={activeShot.src}
-              alt={activeShot.caption || `${project.title} full view`}
-              className="animate-image-fade max-h-[82vh] max-w-full rounded-2xl border border-white/[0.12] object-contain shadow-[0_32px_100px_rgba(0,0,0,0.9)]"
+            <div
+              className="animate-modal-backdrop absolute inset-0 bg-[#030508]/95 backdrop-blur-xl"
+              onClick={closeLightbox}
             />
-            <div className="flex items-center gap-3 rounded-full border border-white/[0.1] bg-[#0B1018]/85 px-4 py-1.5 font-mono text-xs text-[#CBD5E1] backdrop-blur-md">
-              <span>{activeShot.caption || project.title}</span>
-              <span aria-hidden="true" className="text-white/30">
-                ·
-              </span>
-              <span className="text-[#74D3C9]">
-                {activeShotIndex + 1} / {totalShots}
-              </span>
+
+            <button
+              type="button"
+              onClick={closeLightbox}
+              aria-label="Close fullscreen image"
+              className="fixed right-4 top-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0B1018]/90 text-white/90 shadow-lg transition hover:border-[#8F00FF]/70 hover:text-white sm:right-6 sm:top-6"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {totalShots > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrev();
+                  }}
+                  aria-label="Previous image"
+                  className="fixed left-3 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#0B1018]/90 text-white/90 shadow-lg transition hover:border-[#8F00FF]/70 hover:text-white sm:left-6"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNext();
+                  }}
+                  aria-label="Next image"
+                  className="fixed right-3 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#0B1018]/90 text-white/90 shadow-lg transition hover:border-[#8F00FF]/70 hover:text-white sm:right-6"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <div
+              className={`relative z-20 flex flex-col items-center gap-3 transition-all duration-200 ease-out ${
+                lightboxClosing ? 'scale-90 opacity-0' : 'animate-modal-panel scale-100 opacity-100'
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Explicit viewport bounds so even smaller screenshots expand to ~85–90vw × up to 85vh cleanly */}
+              <div className="flex h-[82vh] w-[90vw] items-center justify-center sm:h-[85vh] sm:w-[88vw]">
+                <img
+                  key={activeShot.src}
+                  src={activeShot.src}
+                  alt={activeShot.caption || `${project.title} full view`}
+                  className="animate-image-fade h-full w-full rounded-2xl object-contain drop-shadow-[0_32px_100px_rgba(0,0,0,0.92)]"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 rounded-full border border-white/[0.14] bg-[#0B1018]/90 px-4 py-1.5 font-mono text-xs text-[#E2E8F0] backdrop-blur-md">
+                <span>{activeShot.caption || project.title}</span>
+                <span aria-hidden="true" className="text-white/30">
+                  ·
+                </span>
+                <span className="text-[#D9A7FF]">
+                  {activeShotIndex + 1} / {totalShots}
+                </span>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

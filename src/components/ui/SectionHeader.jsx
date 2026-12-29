@@ -15,7 +15,7 @@ export default function SectionHeader({
       } ${className}`}
     >
       <div
-        className={`mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#FF7A52] ${
+        className={`mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#E066FF] ${
           isCentered ? 'justify-center' : ''
         }`}
       >

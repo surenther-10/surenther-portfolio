@@ -90,12 +90,50 @@ export default function Navbar() {
               }}
               className="group flex shrink-0 items-center gap-2.5 text-white focus-visible:outline-none"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] font-mono text-[11px] font-medium tracking-wider text-[#FF7A52] transition-all duration-300 group-hover:border-[#FF4D2E]/60 group-hover:bg-[#FF4D2E]/10">
-                {portfolioData.profile.monogram}
+              <span
+                className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-[#8F00FF]/55 bg-[#0B0614] shadow-[0_0_16px_rgba(143,0,255,0.34)] transition-all duration-300 group-hover:border-[#FF00F5]/75 group-hover:shadow-[0_0_22px_rgba(255,0,245,0.42)]"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 64 64" className="h-full w-full" fill="none">
+                  <defs>
+                    <radialGradient id="nav-ss-bg" cx="50%" cy="38%" r="70%">
+                      <stop offset="0%" stopColor="#1E0B36" />
+                      <stop offset="65%" stopColor="#0B0614" />
+                      <stop offset="100%" stopColor="#050506" />
+                    </radialGradient>
+                    <linearGradient id="nav-ss-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#A855F7" />
+                      <stop offset="48%" stopColor="#8F00FF" />
+                      <stop offset="100%" stopColor="#FF00F5" />
+                    </linearGradient>
+                    <filter id="nav-ss-glow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="1.8" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="32" cy="32" r="32" fill="url(#nav-ss-bg)" />
+                  <text
+                    x="50%"
+                    y="54%"
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    fontFamily="var(--font-display), 'Space Grotesk', system-ui, sans-serif"
+                    fontSize="28"
+                    fontWeight="700"
+                    letterSpacing="-1.2"
+                    fill="url(#nav-ss-grad)"
+                    filter="url(#nav-ss-glow)"
+                  >
+                    {portfolioData.profile.monogram}
+                  </text>
+                </svg>
               </span>
               <span className="font-display text-sm font-semibold tracking-tight text-white sm:text-[15px]">
                 {portfolioData.profile.shortName}
-                <span className="text-[#FF4D2E]">.</span>
+                <span className="text-[#8F00FF]">.</span>
               </span>
             </a>
 
@@ -128,6 +166,18 @@ export default function Navbar() {
                   </li>
                 );
               })}
+              <li className="ml-2 shrink-0">
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick('contact');
+                  }}
+                  className="inline-flex whitespace-nowrap items-center rounded-full bg-gradient-to-r from-[#8F00FF] to-[#FF00F5] px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_0_20px_rgba(143,0,255,0.42)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_30px_rgba(143,0,255,0.65)] xl:px-4.5"
+                >
+                  Hire Me
+                </a>
+              </li>
             </ul>
 
             {/* Mobile / Tablet Menu Button */}
@@ -164,7 +214,7 @@ export default function Navbar() {
                     handleNavClick(link.id);
                   }}
                   className={`flex items-baseline justify-between border-b border-white/[0.07] py-4 font-display text-2xl font-medium tracking-tight transition sm:text-3xl ${
-                    isActive ? 'text-[#93C5FD]' : 'text-white/90 hover:text-[#93C5FD]'
+                    isActive ? 'text-[#FF00F5]' : 'text-white/90 hover:text-[#FF00F5]'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -177,8 +227,21 @@ export default function Navbar() {
           })}
         </ul>
 
+        <div className="mt-6">
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('contact');
+            }}
+            className="inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#8F00FF] to-[#FF00F5] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-[0_0_24px_rgba(143,0,255,0.45)] transition-all duration-300 hover:shadow-[0_0_34px_rgba(143,0,255,0.65)]"
+          >
+            Hire Me
+          </a>
+        </div>
+
         <div className="mt-8 space-y-2 border-t border-white/[0.08] pt-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#93C5FD]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D9A7FF]">
             {portfolioData.profile.role}
           </p>
           <p className="text-sm text-[#9CA3AF]">

@@ -10,7 +10,6 @@ import {
   Play,
   ExternalLink,
 } from 'lucide-react';
-import SectionHeader from '../ui/SectionHeader';
 import CertificateModal from '../ui/CertificateModal';
 import EmberAtmosphere from '../ui/EmberAtmosphere';
 import PdfThumbnail from '../ui/PdfThumbnail';
@@ -37,11 +36,11 @@ function getLayoutMetrics(viewportWidth) {
 }
 
 const categoryAccents = {
-  Coursera: '#FF7A52',
-  Hackathons: '#FF4D2E',
-  'Industrial Visit': '#FFB08A',
+  Coursera: '#E066FF',
+  Hackathons: '#8F00FF',
+  'Industrial Visit': '#E5B8FF',
   Internship: '#F5F3EF',
-  NPTEL: '#FF8A5B',
+  NPTEL: '#F04CFF',
   Others: '#C4C4CC',
 };
 
@@ -290,7 +289,7 @@ export default function Certifications() {
 
           panelEl.style.backgroundColor = `rgba(${bgL}, ${bgL}, ${bgL + 3}, ${(0.88 + easedFocus * 0.08).toFixed(3)})`;
           panelEl.style.borderColor = `rgba(${borderR}, ${borderG}, ${borderB}, ${borderAlpha.toFixed(3)})`;
-          panelEl.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,${(0.05 + easedFocus * 0.07).toFixed(3)}), 0 26px 64px -20px rgba(0,0,0,0.92), 0 0 ${(16 + easedFocus * 26).toFixed(0)}px rgba(255,77,46,${glow})`;
+          panelEl.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,${(0.05 + easedFocus * 0.07).toFixed(3)}), 0 26px 64px -20px rgba(0,0,0,0.92), 0 0 ${(16 + easedFocus * 26).toFixed(0)}px rgba(143, 0, 255, ${glow})`;
         }
 
         if (contentEl) {
@@ -300,8 +299,8 @@ export default function Certifications() {
         }
 
         if (btnEl) {
-          btnEl.style.borderColor = `rgba(255, 77, 46, ${(0.18 + easedFocus * 0.36).toFixed(3)})`;
-          btnEl.style.backgroundColor = `rgba(255, 77, 46, ${(0.04 + easedFocus * 0.12).toFixed(3)})`;
+          btnEl.style.borderColor = `rgba(143, 0, 255, ${(0.18 + easedFocus * 0.36).toFixed(3)})`;
+          btnEl.style.backgroundColor = `rgba(143, 0, 255, ${(0.04 + easedFocus * 0.12).toFixed(3)})`;
           btnEl.style.opacity = (total === 1 ? 1 : Math.max(0.55, 0.74 + easedFocus * 0.26 - Math.max(0, abs - 1) * 0.16)).toFixed(3);
         }
       }
@@ -445,14 +444,29 @@ export default function Certifications() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         <div className="cert-header-reveal flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <SectionHeader
-            index="05"
-            eyebrow={eyebrow}
-            title={title}
-            description={description}
-          />
+          <div className="min-w-0">
+            <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#E066FF]">
+              <span className="text-white/40">05</span>
+              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
+              <span>{eyebrow}</span>
+            </div>
+            <h2
+              className="inline-block bg-gradient-to-r from-[#8F00FF] to-[#FF00F5] bg-clip-text font-bold uppercase leading-[0.94] tracking-[-0.025em] text-transparent drop-shadow-[0_0_24px_rgba(143,0,255,0.34)] lg:whitespace-nowrap"
+              style={{
+                fontFamily: 'var(--font-condensed)',
+                fontSize: 'clamp(2.35rem, 4.35vw, 3.6rem)',
+              }}
+            >
+              CERTIFICATIONS &amp; ACHIEVEMENTS
+            </h2>
+            {description && (
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
+                {description}
+              </p>
+            )}
+          </div>
           <div className="text-left sm:text-right">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#FF7A52]">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#E066FF]">
               {String(items.length).padStart(2, '0')} Total Certificates
             </p>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">
@@ -479,7 +493,7 @@ export default function Certifications() {
                 onClick={() => setActiveCategory(category)}
                 className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium tracking-wide transition-all duration-300 ${
                   isActive
-                    ? 'border-[#FF4D2E]/50 bg-[#FF4D2E]/15 text-white shadow-[0_0_22px_rgba(255,77,46,0.16)]'
+                    ? 'border-[#8F00FF]/50 bg-[#8F00FF]/15 text-white shadow-[0_0_22px_rgba(143, 0, 255, 0.16)]'
                     : 'border-white/[0.09] bg-white/[0.02] text-[#94A0AD] hover:border-white/25 hover:text-white'
                 }`}
               >
@@ -548,13 +562,13 @@ export default function Certifications() {
 
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 left-1/2 h-14 w-[300px] -translate-x-1/2 rounded-full bg-radial from-[#FF4D2E]/18 via-[#FF7A52]/8 to-transparent blur-2xl sm:w-[430px]"
+                className="pointer-events-none absolute bottom-2 left-1/2 h-14 w-[300px] -translate-x-1/2 rounded-full bg-radial from-[#8F00FF]/18 via-[#E066FF]/8 to-transparent blur-2xl sm:w-[430px]"
               />
 
               {/* 3D Coverflow Cards */}
               <div className="preserve-3d relative flex h-full w-full items-center justify-center">
                 {filteredItems.map((cert, idx) => {
-                  const accent = categoryAccents[cert.category] || '#FF7A52';
+                  const accent = categoryAccents[cert.category] || '#E066FF';
                   const encodedPdfUrl = cert.fileUrl
                     ? cert.fileUrl
                         .split('/')
@@ -596,7 +610,7 @@ export default function Certifications() {
 
                           <div className="pointer-events-none absolute left-3.5 right-3.5 top-3 flex items-center justify-between gap-2">
                             <span
-                              className="rounded-full border border-white/[0.14] bg-[#0A0807]/85 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur-md"
+                              className="rounded-full border border-white/[0.14] bg-[#07050A]/85 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] backdrop-blur-md"
                               style={{ color: accent }}
                             >
                               {cert.category}
@@ -608,7 +622,7 @@ export default function Certifications() {
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
                                 aria-label={`Open ${cert.title} PDF in new tab`}
-                                className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.14] bg-[#060A10]/82 text-white/75 backdrop-blur-md transition hover:border-[#FF6B2B]/55 hover:text-white"
+                                className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.14] bg-[#060A10]/82 text-white/75 backdrop-blur-md transition hover:border-[#8F00FF]/55 hover:text-white"
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
                               </a>
@@ -629,12 +643,12 @@ export default function Certifications() {
 
                           <div className="mt-2.5 space-y-1.5 text-xs text-[#A8A098]">
                             <p className="flex items-start gap-2">
-                              <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF7A38]" />
+                              <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF00F5]" />
                               <span className="line-clamp-2">{cert.issuer}</span>
                             </p>
                             {cert.date && (
                               <p className="flex items-center gap-2">
-                                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FFA45B]" />
+                                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#E599FF]" />
                                 <span className="truncate">{cert.date}</span>
                               </p>
                             )}
@@ -658,7 +672,7 @@ export default function Certifications() {
                                 glideToIndex(idx);
                               }
                             }}
-                            className="mt-auto inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#FF6B2B]/40 bg-[#FF6B2B]/10 px-4 py-2.5 text-xs font-medium text-white transition-colors duration-200 hover:border-[#FF6B2B]/70 hover:bg-[#FF6B2B]/20"
+                            className="mt-auto inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#8F00FF]/40 bg-[#8F00FF]/10 px-4 py-2.5 text-xs font-medium text-white transition-colors duration-200 hover:border-[#8F00FF]/70 hover:bg-[#8F00FF]/20"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>View Certificate</span>

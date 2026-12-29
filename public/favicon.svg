@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SS">
+  <defs>
+    <radialGradient id="ss-bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#1E0B36" />
+      <stop offset="65%" stop-color="#0B0614" />
+      <stop offset="100%" stop-color="#050506" />
+    </radialGradient>
+    <linearGradient id="ss-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="48%" stop-color="#8F00FF" />
+      <stop offset="100%" stop-color="#FF00F5" />
+    </linearGradient>
+    <linearGradient id="ss-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#8F00FF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FF00F5" stop-opacity="0.85" />
+    </linearGradient>
+    <filter id="ss-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ss-bg)" stroke="url(#ss-ring)" stroke-width="2" />
+
+  <text
+    x="50%"
+    y="54%"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif"
+    font-size="29"
+    font-weight="700"
+    letter-spacing="-1.5"
+    fill="url(#ss-grad)"
+    filter="url(#ss-glow)"
+  >
+    SS
+  </text>
+</svg>

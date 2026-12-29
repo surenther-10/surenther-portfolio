@@ -143,7 +143,7 @@ export default function PdfThumbnail({ fileUrl, alt, shouldLoad = true }) {
         />
       ) : failed ? (
         <div className="flex flex-col items-center justify-center px-3 text-center">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF8A4A]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F04CFF]">
             Could not load preview
           </span>
           <span className="mt-1 truncate max-w-[200px] text-[10px] text-white/40">

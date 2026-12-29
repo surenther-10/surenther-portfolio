@@ -258,12 +258,12 @@ export default function CertificateModal({ certificate, onClose }) {
       <div className="absolute inset-0 bg-black/88" onClick={onClose} />
 
       {/* Centered Fixed-Height Responsive Read-Only Modal */}
-      <div className="relative z-10 flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0B0A09] shadow-[0_40px_120px_rgba(0,0,0,0.95),0_0_40px_rgba(255,94,36,0.1)] sm:rounded-3xl">
+      <div className="relative z-10 flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0B0A09] shadow-[0_40px_120px_rgba(0,0,0,0.95),0_0_40px_rgba(143, 0, 255, 0.1)] sm:rounded-3xl">
         {/* 1. Fixed Modal Header */}
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#100E0D] px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="inline-block rounded-full border border-[#FF6B2B]/35 bg-[#FF6B2B]/[0.1] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF8A4A]">
+              <span className="inline-block rounded-full border border-[#8F00FF]/35 bg-[#8F00FF]/[0.1] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F04CFF]">
                 {certificate.category}
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">
@@ -282,7 +282,7 @@ export default function CertificateModal({ certificate, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close certificate preview"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:border-[#FF6B2B]/65 hover:bg-[#FF6B2B]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B2B]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:border-[#8F00FF]/65 hover:bg-[#8F00FF]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8F00FF]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -290,14 +290,14 @@ export default function CertificateModal({ certificate, onClose }) {
 
         {/* 2. Essential Read-Only Toolbar (Zoom Out, %, Zoom In, Fit, Page Nav) */}
         {isPdf && !error && (
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#0D0B0A] px-4 py-2 sm:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#120F16] px-4 py-2 sm:px-6">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - ZOOM_STEP).toFixed(2))))}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#FF6B2B]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#8F00FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ZoomOut className="h-4 w-4" />
               </button>
@@ -311,7 +311,7 @@ export default function CertificateModal({ certificate, onClose }) {
                 onClick={() => setZoom((z) => Math.min(MAX_ZOOM, Number((z + ZOOM_STEP).toFixed(2))))}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#FF6B2B]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#8F00FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <ZoomIn className="h-4 w-4" />
               </button>
@@ -320,7 +320,7 @@ export default function CertificateModal({ certificate, onClose }) {
                 type="button"
                 onClick={handleFit}
                 aria-label="Fit certificate to screen"
-                className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#FF6B2B]/35 bg-[#FF6B2B]/10 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FFA45B] transition hover:border-[#FF6B2B]/65 hover:bg-[#FF6B2B]/20 hover:text-white"
+                className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#8F00FF]/35 bg-[#8F00FF]/10 px-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E599FF] transition hover:border-[#8F00FF]/65 hover:bg-[#8F00FF]/20 hover:text-white"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
                 <span>Fit</span>
@@ -334,7 +334,7 @@ export default function CertificateModal({ certificate, onClose }) {
                   onClick={() => setPageNum((p) => Math.max(1, p - 1))}
                   disabled={pageNum <= 1}
                   aria-label="Previous page"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#FF6B2B]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#8F00FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -346,7 +346,7 @@ export default function CertificateModal({ certificate, onClose }) {
                   onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}
                   disabled={pageNum >= numPages}
                   aria-label="Next page"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#FF6B2B]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.03] text-white/85 transition hover:border-[#8F00FF]/50 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -358,7 +358,7 @@ export default function CertificateModal({ certificate, onClose }) {
         {/* 3. Dynamic Flexible Viewing Stage */}
         <div
           ref={stageRef}
-          className="relative flex min-h-0 flex-1 overflow-auto bg-[#070606] p-3.5"
+          className="relative flex min-h-0 flex-1 overflow-auto bg-[#050505] p-3.5"
         >
           {isPdf ? (
             <>
@@ -371,7 +371,7 @@ export default function CertificateModal({ certificate, onClose }) {
               />
               {loading && (
                 <div className="m-auto flex flex-col items-center justify-center gap-2.5">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#FF7A38]" />
+                  <Loader2 className="h-6 w-6 animate-spin text-[#FF00F5]" />
                   <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">
                     Rendering Certificate…
                   </span>
@@ -379,7 +379,7 @@ export default function CertificateModal({ certificate, onClose }) {
               )}
               {error && (
                 <div className="m-auto flex flex-col items-center justify-center gap-3 p-6 text-center">
-                  <AlertCircle className="h-8 w-8 text-[#FF7A38]" />
+                  <AlertCircle className="h-8 w-8 text-[#FF00F5]" />
                   <p className="font-display text-base font-medium text-white">
                     Unable to render certificate preview
                   </p>
@@ -403,12 +403,12 @@ export default function CertificateModal({ certificate, onClose }) {
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#100E0D] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#C8C1B8]">
             <span className="inline-flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-[#FF7A38]" />
+              <Building2 className="h-3.5 w-3.5 text-[#FF00F5]" />
               <span>{certificate.issuer}</span>
             </span>
             {certificate.date && (
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#FFA45B]" />
+                <Calendar className="h-3.5 w-3.5 text-[#E599FF]" />
                 <span>{certificate.date}</span>
               </span>
             )}
@@ -420,7 +420,7 @@ export default function CertificateModal({ certificate, onClose }) {
                 href={certificate.verifyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B2B]/45 bg-[#FF6B2B]/12 px-4 py-1.5 text-xs font-medium text-[#FFF3E6] transition hover:border-[#FF6B2B]/75 hover:bg-[#FF6B2B]/22"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#8F00FF]/45 bg-[#8F00FF]/12 px-4 py-1.5 text-xs font-medium text-[#FFF3E6] transition hover:border-[#8F00FF]/75 hover:bg-[#8F00FF]/22"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>Verify Credential</span>

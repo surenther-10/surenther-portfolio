@@ -14,16 +14,16 @@ export default function HeroContours({ className = '' }) {
     >
       <defs>
         <linearGradient id="flameContourA" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF4D2E" stopOpacity="0" />
-          <stop offset="44%" stopColor="#FF4D2E" stopOpacity="0.38" />
-          <stop offset="78%" stopColor="#FF8A5B" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#FF8A5B" stopOpacity="0" />
+          <stop offset="0%" stopColor="#8F00FF" stopOpacity="0" />
+          <stop offset="44%" stopColor="#8F00FF" stopOpacity="0.38" />
+          <stop offset="78%" stopColor="#F04CFF" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#F04CFF" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="flameContourB" x1="100%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#F5F3EF" stopOpacity="0" />
           <stop offset="42%" stopColor="#F5F3EF" stopOpacity="0.18" />
-          <stop offset="74%" stopColor="#FF4D2E" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#FF4D2E" stopOpacity="0" />
+          <stop offset="74%" stopColor="#8F00FF" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#8F00FF" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="flameContourMask" cx="50%" cy="48%" r="54%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />

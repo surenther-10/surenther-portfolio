@@ -1,9 +1,8 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { GraduationCap, Briefcase, FolderGit2 } from 'lucide-react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../../lib/gsapConfig';
-import EmberAtmosphere from '../ui/EmberAtmosphere';
 
-const RobotMascotScene = lazy(() => import('../three/RobotMascotScene'));
+const HANDS_IMG = '/images/about-hands.jpeg';
 
 const aboutCards = [
   {
@@ -11,8 +10,9 @@ const aboutCards = [
     label: 'Education',
     title: 'B.Tech Computer Science and Business Systems',
     meta: 'Sri Sairam Engineering College · 2024–2028',
+    cgpa: '8.32 / 10',
     icon: GraduationCap,
-    accent: '#FF7A38',
+    accent: '#FF00F5',
   },
   {
     id: 'experience',
@@ -20,7 +20,7 @@ const aboutCards = [
     title: 'Full Stack Developer Intern',
     meta: 'Softrate Technologies · June 10, 2026 – July 10, 2026',
     icon: Briefcase,
-    accent: '#FF5A2A',
+    accent: '#8F00FF',
   },
   {
     id: 'projects',
@@ -28,231 +28,177 @@ const aboutCards = [
     title: 'RentFlow · HearUs · CitiSphere',
     meta: 'Hands-on experience across individual and collaborative projects',
     icon: FolderGit2,
-    accent: '#FFA066',
+    accent: '#D9A7FF',
   },
 ];
 
 export default function About() {
   const sectionRef = useRef(null);
-  const mascotWrapRef = useRef(null);
-  const hasEnteredRef = useRef(false);
-  const [bubbleVisible, setBubbleVisible] = useState(false);
-
-  const entranceRef = useRef({
-    phase: 'hidden',
-    rootYaw: 0.72,
-    headLookX: 0,
-    headLookY: 0,
-    headTiltZ: -0.22,
-    runIntensity: 0,
-    landSquash: 0,
-    waveAmount: 0,
-  });
+  const revealBoxRef = useRef(null);
+  const imgRef = useRef(null);
+  const titleOverlayRef = useRef(null);
+  const scrimRef = useRef(null);
+  const contentRef = useRef(null);
 
   useEffect(() => {
     const el = sectionRef.current;
-    const mascotEl = mascotWrapRef.current;
-    if (!el || !mascotEl) return undefined;
+    const revealBox = revealBoxRef.current;
+    const img = imgRef.current;
+    const titleOverlay = titleOverlayRef.current;
+    const scrim = scrimRef.current;
+    const content = contentRef.current;
+    if (!el || !revealBox || !img || !titleOverlay || !content) return undefined;
 
     if (prefersReducedMotion()) {
-      entranceRef.current = {
-        phase: 'idle',
-        rootYaw: 0,
-        headLookX: 0,
-        headLookY: 0,
-        headTiltZ: 0,
-        runIntensity: 0,
-        landSquash: 0,
-        waveAmount: 0,
-      };
+      gsap.set(revealBox, {
+        width: '100vw',
+        height: '100svh',
+        borderRadius: '0px',
+        borderColor: 'rgba(143, 0, 255, 0)',
+      });
+      gsap.set(img, { filter: 'blur(0px)', scale: 1.18 });
+      gsap.set(titleOverlay, { opacity: 0 });
+      if (scrim) gsap.set(scrim, { opacity: 1 });
+      gsap.set(content, { opacity: 1, pointerEvents: 'auto' });
+      gsap.set('.about-reveal-item', { opacity: 1, y: 0 });
       return undefined;
     }
 
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    const startOffscreenX = isMobile ? -Math.round(window.innerWidth * 0.95) : -Math.round(window.innerWidth * 0.56);
-    const peekX = isMobile ? -Math.round(window.innerWidth * 0.48) : -Math.round(window.innerWidth * 0.34);
+    const initW = isMobile ? '76vw' : '36vw';
+    const initH = isMobile ? '44svh' : '48svh';
 
     const ctx = gsap.context(() => {
-      // Initially hide the robot outside the LEFT edge of the viewport
-      gsap.set(mascotEl, { x: startOffscreenX, y: 0, opacity: 1 });
+      // REAL overflow-hidden clipping box with its border directly on the SAME element.
+      // The single <img> inside stays fixed at 100vw × 100svh & constant scale: 1.18.
+      // Zero duplicate layers, zero clip-path compositor bug, zero left/right leakage.
+      gsap.set(revealBox, {
+        width: initW,
+        height: initH,
+        borderRadius: '18px',
+        borderColor: 'rgba(143, 0, 255, 0.42)',
+        boxShadow: '0 24px 72px rgba(0, 0, 0, 0.88), 0 0 40px rgba(143, 0, 255, 0.2)',
+      });
+      gsap.set(img, { filter: 'blur(16px) brightness(1)', opacity: 1, scale: 1.18, transformOrigin: '50% 50%' });
+      gsap.set(titleOverlay, { opacity: 1, y: 0, scale: 1 });
+      if (scrim) gsap.set(scrim, { opacity: 0 });
+      gsap.set(content, { opacity: 0, pointerEvents: 'none' });
+      gsap.set('.about-reveal-item', { opacity: 0, y: 24 });
 
-      const buildEntranceTimeline = () => {
-        if (hasEnteredRef.current) return;
-        hasEnteredRef.current = true;
-
-        const st = entranceRef.current;
-        const tl = gsap.timeline({
-          defaults: { ease: 'power2.out' },
-        });
-
-        // 1. Peek head & eyes cautiously from the left edge
-        tl.set(st, {
-          phase: 'peek',
-          rootYaw: 0.65,
-          headLookX: 0.55,
-          headLookY: 0.05,
-          headTiltZ: -0.24,
-          runIntensity: 0,
-          landSquash: 0,
-          waveAmount: 0,
-        })
-          .to(mascotEl, {
-            x: peekX,
-            duration: isMobile ? 0.65 : 0.95,
-            ease: 'power2.out',
-          });
-
-        // 2. Playfully look around to check the environment
-        if (!isMobile) {
-          tl.set(st, { phase: 'look' })
-            .to(st, { headLookX: 0.95, headLookY: 0.18, headTiltZ: -0.18, duration: 0.42 })
-            .to(st, { headLookX: -0.65, headLookY: 0.12, headTiltZ: 0.12, duration: 0.48 })
-            .to(st, { headLookX: 0.45, headLookY: -0.08, headTiltZ: -0.1, duration: 0.38 });
-        } else {
-          tl.set(st, { phase: 'look' })
-            .to(st, { headLookX: 0.85, headTiltZ: -0.16, duration: 0.35 })
-            .to(st, { headLookX: 0.25, headTiltZ: 0.08, duration: 0.32 });
-        }
-
-        // 3. Quick anticipation crouch before sprinting in
-        tl.to(st, {
-          rootYaw: 1.05,
-          headLookX: 0.2,
-          headLookY: 0,
-          headTiltZ: -0.06,
-          landSquash: 0.34,
-          duration: 0.22,
-          ease: 'power2.inOut',
-        })
-          // 4. Coordinated running entrance across to its final spot
-          .set(st, { phase: 'run', landSquash: 0 })
-          .to(
-            st,
-            {
-              runIntensity: 1,
-              duration: 0.18,
-              ease: 'power1.out',
-            },
-            '<'
-          )
-          .to(
-            mascotEl,
-            {
-              x: 0,
-              duration: isMobile ? 0.85 : 1.25,
-              ease: 'power2.inOut',
-            },
-            '<'
-          )
-          // 5. Slow stride into a tiny hop, land & settle
-          .to(st, {
-            runIntensity: 0,
-            duration: 0.24,
-            ease: 'power2.out',
-          })
-          .set(st, { phase: 'land' })
-          .to(st, {
-            landSquash: 0.62,
-            duration: 0.14,
-            ease: 'power2.in',
-          })
-          .to(st, {
-            landSquash: 0,
-            duration: 0.32,
-            ease: 'back.out(1.6)',
-          })
-          // 6. Turn toward the visitor & wave hello with "Hi!" speech bubble
-          .set(st, { phase: 'wave' })
-          .to(st, {
-            rootYaw: 0,
-            headLookX: 0,
-            headLookY: 0,
-            headTiltZ: 0,
-            duration: 0.36,
-            ease: 'power2.out',
-          })
-          .to(
-            st,
-            {
-              waveAmount: 1,
-              duration: 0.22,
-              onStart: () => setBubbleVisible(true),
-            },
-            '-=0.12'
-          )
-          .to(st, {
-            waveAmount: 1,
-            duration: 1.55,
-          })
-          .to(st, {
-            waveAmount: 0,
-            duration: 0.36,
-            onStart: () => setBubbleVisible(false),
-          })
-          // 7. Blend seamlessly into idle
-          .set(st, { phase: 'idle' });
-      };
-
-      // Trigger entrance once when About enters view (never interferes with scrolling)
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 74%',
-        once: true,
-        onEnter: buildEntranceTimeline,
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          id: 'about-pin',
+          trigger: el,
+          start: 'top top',
+          end: () => (isMobile ? '+=150%' : '+=185%'),
+          pin: true,
+          pinSpacing: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          refreshPriority: 2,
+        },
       });
 
-      // Smooth reversible text reveals (play down, reverse up)
-      gsap.fromTo(
-        '.about-heading-reveal',
-        { y: 34, opacity: 0 },
+      // 1. Expand the centered overflow-hidden window symmetrically outward & sharpen image
+      tl.to(
+        revealBox,
         {
-          y: 0,
-          opacity: 1,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: '.about-content-col',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.about-detail-card',
-        { y: 26, opacity: 0 },
+          width: '100vw',
+          height: '100svh',
+          borderRadius: '0px',
+          borderColor: 'rgba(143, 0, 255, 0)',
+          boxShadow: '0 0 0 rgba(0, 0, 0, 0)',
+          duration: 0.5,
+          ease: 'power2.inOut',
+        },
+        0
+      ).to(
+        img,
         {
-          y: 0,
-          opacity: 1,
-          duration: 0.78,
-          stagger: 0.12,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: '.about-cards-stack',
-            start: 'top 84%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.about-statement-reveal',
-        { y: 18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
+          filter: 'blur(0px) brightness(1)',
+          duration: 0.48,
           ease: 'power2.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: '.about-statement-reveal',
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
+        },
+        0.02
+      );
+
+      // 2. Fade "WHO I REALLY AM" out COMPLETELY before the About Me content enters
+      tl.to(
+        titleOverlay,
+        {
+          opacity: 0,
+          y: -46,
+          scale: 1.05,
+          duration: 0.2,
+          ease: 'power2.in',
+        },
+        0.36
+      ).to(
+        img,
+        {
+          opacity: 0.42,
+          filter: 'blur(0px) brightness(0.72)',
+          duration: 0.3,
+          ease: 'power2.out',
+        },
+        0.48
+      );
+
+      if (scrim) {
+        tl.to(
+          scrim,
+          {
+            opacity: 1,
+            duration: 0.3,
+            ease: 'power2.out',
           },
-        }
+          0.48
+        );
+      }
+
+      // 3. Reveal About Me content ONLY after "WHO I REALLY AM" has completely faded away
+      tl.to(
+        content,
+        {
+          opacity: 1,
+          pointerEvents: 'auto',
+          duration: 0.1,
+        },
+        0.58
+      ).to(
+        '.about-reveal-item',
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.32,
+          stagger: 0.055,
+          ease: 'power3.out',
+        },
+        0.58
+      );
+
+      // 4. Smooth 3D depth exit as viewer travels toward Skills (reversible on scroll up)
+      tl.to(
+        content,
+        {
+          opacity: 0.28,
+          scale: 0.92,
+          filter: 'blur(4px)',
+          transformOrigin: '50% 50%',
+          duration: 0.24,
+          ease: 'power2.in',
+        },
+        0.92
+      ).to(
+        revealBox,
+        {
+          opacity: 0.35,
+          scale: 0.95,
+          duration: 0.24,
+          ease: 'power2.in',
+        },
+        0.92
       );
     }, el);
 
@@ -263,107 +209,129 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative w-full overflow-x-clip py-28 sm:py-36"
-      style={{
-        background: `
-          radial-gradient(ellipse 62% 56% at 24% 48%, rgba(255, 92, 36, 0.12), transparent 68%),
-          radial-gradient(ellipse 48% 42% at 78% 66%, rgba(255, 118, 56, 0.06), transparent 72%),
-          linear-gradient(180deg, #050506 0%, #0C0A09 22%, #0B0909 78%, #050506 100%)
-        `,
-      }}
+      className="relative z-20 isolate flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[#050505]"
     >
-      {/* Subtle top-edge warm separator seam */}
+      {/* Subtle atmospheric electric-purple glow behind the centered window */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FF6B2B]/30 to-transparent"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[68vh] w-[68vw] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[150px]"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(143, 0, 255, 0.22) 0%, rgba(255, 0, 245, 0.1) 50%, transparent 78%)',
+        }}
       />
 
-      {/* Ambient Ember Universe (About) */}
-      <EmberAtmosphere variant="about" />
+      {/* SINGLE genuine overflow-hidden clipping container — border lives directly here */}
+      <div
+        ref={revealBoxRef}
+        className="relative z-10 flex items-center justify-center overflow-hidden border bg-[#000000] will-change-[width,height,border-radius]"
+      >
+        {/* ONLY artwork layer: fixed 100vw × 100svh centered by flex, constant scale: 1.18 */}
+        <img
+          ref={imgRef}
+          src={HANDS_IMG}
+          alt="Sculpted purple reaching hands on black background"
+          className="h-[100svh] w-[100vw] max-w-none shrink-0 select-none object-cover object-center will-change-[filter]"
+        />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 md:pl-24 lg:pl-16">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT — Interactive 3D Robot Mascot */}
-          <div
-            ref={mascotWrapRef}
-            className="about-mascot-col relative mx-auto h-[380px] w-full max-w-[440px] sm:h-[460px] lg:sticky lg:top-24 lg:col-span-5 lg:h-[540px] lg:max-w-none"
-          >
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-[#FF8A52]/70">
-                  Waking Companion…
-                </div>
-              }
-            >
-              <RobotMascotScene
-                entranceRef={entranceRef}
-                bubbleVisible={bubbleVisible}
-              />
-            </Suspense>
+        {/* Subtle readability scrim fading in only after expansion completes */}
+        <div
+          ref={scrimRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(5, 5, 5, 0.44) 0%, rgba(5, 5, 5, 0.68) 70%, rgba(5, 5, 5, 0.84) 100%)',
+          }}
+        />
+      </div>
+
+      {/* Oversized editorial "WHO I REALLY AM" overlay (outside revealBox overflow:hidden) */}
+      <div
+        ref={titleOverlayRef}
+        className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center px-3 text-center will-change-[transform,opacity]"
+      >
+        <span
+          className="about-metallic-heading select-none font-bold uppercase leading-[0.88] tracking-[-0.02em] md:whitespace-nowrap"
+          style={{
+            fontFamily: 'var(--font-condensed)',
+            fontSize: 'clamp(2.85rem, 8.6vw, 7.6rem)',
+          }}
+        >
+          WHO I REALLY AM
+        </span>
+      </div>
+
+      {/* Preserved About content revealed over the complete sharp image */}
+      <div
+        ref={contentRef}
+        className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto px-5 py-20 sm:px-8 md:px-14"
+      >
+        <div className="mx-auto w-full max-w-5xl text-center">
+          <div className="about-reveal-item mb-4 inline-flex items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.26em] text-[#FF00F5] sm:text-xs">
+            <span className="h-px w-7 bg-gradient-to-r from-transparent to-[#8F00FF]" aria-hidden="true" />
+            <span>01 — About</span>
+            <span className="h-px w-7 bg-gradient-to-l from-transparent to-[#FF00F5]" aria-hidden="true" />
           </div>
 
-          {/* RIGHT — Editorial Heading, Intro, Details & Personal Statement */}
-          <div className="about-content-col lg:col-span-7">
-            <div className="about-heading-reveal mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#FF7A38]">
-              <span className="text-white/40">01</span>
-              <span className="h-px w-6 bg-white/20" aria-hidden="true" />
-              <span>About</span>
-            </div>
+          <h2
+            className="about-reveal-item font-semibold uppercase leading-[0.92] tracking-[-0.025em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]"
+            style={{
+              fontFamily: 'var(--font-condensed)',
+              fontSize: 'clamp(2.35rem, 6vw, 5.1rem)',
+            }}
+          >
+            <span className="block">Engineering Intelligence</span>
+            <span className="mt-1 block bg-gradient-to-r from-[#FFFFFF] via-[#E5B8FF] to-[#FF00F5] bg-clip-text text-transparent">
+              Built Through Curiosity.
+            </span>
+          </h2>
 
-            <h2
-              className="about-heading-reveal font-semibold uppercase leading-[0.94] tracking-[-0.02em] text-white"
-              style={{
-                fontFamily: 'var(--font-condensed)',
-                fontSize: 'clamp(2.55rem, 5vw, 4.1rem)',
-              }}
-            >
-              <span className="block">Engineering Intelligence.</span>
-              <span className="mt-1 block bg-gradient-to-r from-[#FFF5EA] via-[#FFD2B5] to-[#FF6B2B] bg-clip-text text-transparent">
-                Built Through Curiosity.
-              </span>
-            </h2>
+          <p className="about-reveal-item mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-[#EFE8F8] drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)] sm:text-base md:text-lg">
+            I&apos;m SURENTHER S., a Computer Science and Business Systems student at{' '}
+            <span className="md:whitespace-nowrap">Sri Sairam Engineering College</span>, interested in software development,
+            problem-solving and building practical technology solutions.
+          </p>
 
-            <p className="about-heading-reveal mt-6 max-w-2xl text-base leading-relaxed text-[#D4D0CC] sm:text-lg">
-              I&apos;m Surenther S, a Computer Science and Business Systems student at
-              Sri Sairam Engineering College, interested in software development,
-              problem-solving and building practical technology solutions.
-            </p>
-
-            {/* Structured Education, Experience & Project Journey Cards */}
-            <div className="about-cards-stack mt-9 space-y-3.5">
-              {aboutCards.map(({ id, label, title, meta, icon: Icon, accent }) => (
-                <div
-                  key={id}
-                  className="about-detail-card group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#121010]/70 p-5 backdrop-blur-xl transition-all duration-300 hover:border-[#FF6B2B]/40 hover:bg-[#171312]/85 hover:shadow-[0_18px_46px_-22px_rgba(0,0,0,0.88),0_0_24px_rgba(255,94,36,0.12)]"
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/[0.09] bg-white/[0.04] transition-transform duration-300 group-hover:scale-105"
-                      style={{ color: accent }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
-                        {label}
+          <div className="about-reveal-item mt-7 grid grid-cols-1 gap-3.5 text-left sm:mt-9 md:grid-cols-3">
+            {aboutCards.map(({ id, label, title, meta, cgpa, icon: Icon, accent }) => (
+              <div
+                key={id}
+                tabIndex={0}
+                className="about-glass-card rounded-2xl border border-white/[0.14] bg-[#0B0810]/74 p-4 backdrop-blur-xl sm:p-5"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div
+                    className="about-card-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.05]"
+                    style={{ color: accent }}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">
+                      {label}
+                    </p>
+                    <h3 className="about-card-title mt-1 font-display text-[15px] font-medium leading-snug text-white/95">
+                      {title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#C4BFC9]">{meta}</p>
+                    {cgpa && (
+                      <p className="mt-1.5 font-mono text-xs font-medium tracking-[0.06em] text-white/85">
+                        CGPA:{' '}
+                        <span className="font-semibold text-[#C88CFF]">{cgpa}</span>
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-medium leading-snug text-white">
-                        {title}
-                      </h3>
-                      <p className="mt-0.5 text-sm text-[#A8A29E]">{meta}</p>
-                    </div>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Concise Personal Statement */}
-            <p className="about-statement-reveal mt-8 border-l-2 border-[#FF6B2B]/75 pl-4 text-sm leading-relaxed text-[#B8B0A8] sm:text-base">
-              I focus on learning by building practical solutions and steadily growing
-              as a software developer through real-world projects and collaborative
-              engineering.
-            </p>
+              </div>
+            ))}
           </div>
+
+          <p className="about-reveal-item mx-auto mt-6 max-w-2xl border-t border-white/[0.16] pt-5 text-xs leading-relaxed text-[#E2D9F0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.92)] sm:text-sm">
+            I focus on learning by building practical solutions and steadily growing
+            as a software developer through real-world projects and collaborative
+            engineering.
+          </p>
         </div>
       </div>
     </section>

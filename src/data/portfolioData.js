@@ -22,7 +22,7 @@ export const portfolioData = {
     college: 'Sri Sairam Engineering College',
     tagline:
       "I'm a Computer Science and Business Systems student interested in software development, building practical projects and exploring how technology can solve real-world problems.",
-    photo: '/images/profile-transparent.png',
+    photo: '/images/profile-hero.png',
     photoAlt: 'Portrait of Surenther S',
     locationLabel: 'Sri Sairam Engineering College',
     availabilityLabel: 'Open to Software Development Opportunities',
@@ -860,7 +860,7 @@ export const portfolioData = {
     phoneHref: 'tel:+919384652362',
     linkedin: 'https://www.linkedin.com/in/surenther-s',
     github: 'https://github.com/surenther-10',
-    resume: '/Surenther_Resume.pdf',
+    resume: '',
     // Optional: add a form endpoint (e.g., Formspree) for live form delivery.
     formEndpoint: '',
   },

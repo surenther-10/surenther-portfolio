@@ -18,7 +18,7 @@ function createMonitorCodeTexture() {
   // Subtle top bar
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   ctx.fillRect(0, 0, width, 38);
-  ['#FF4D2E', '#FBBF24', '#34D399'].forEach((c, i) => {
+  ['#8F00FF', '#FBBF24', '#34D399'].forEach((c, i) => {
     ctx.beginPath();
     ctx.arc(24 + i * 18, 19, 5, 0, Math.PI * 2);
     ctx.fillStyle = c;
@@ -27,21 +27,21 @@ function createMonitorCodeTexture() {
 
   // Minimal syntax-highlighted code lines
   const lines = [
-    { w: [80, 120, 60], c: ['#FF7A52', '#F5F3EF', '#FFB08A'] },
-    { w: [45, 160], c: ['#94949D', '#FF4D2E'] },
-    { w: [110, 90, 130], c: ['#FFB08A', '#94949D', '#F5F3EF'] },
-    { w: [65, 190], c: ['#FF7A52', '#D6D3CD'] },
-    { w: [140, 80], c: ['#F5F3EF', '#FF4D2E'] },
-    { w: [55, 110, 90], c: ['#94949D', '#FFB08A', '#FF7A52'] },
-    { w: [95, 150], c: ['#FF4D2E', '#F5F3EF'] },
-    { w: [70, 80], c: ['#FFB08A', '#94949D'] },
+    { w: [80, 120, 60], c: ['#E066FF', '#F5F3EF', '#E5B8FF'] },
+    { w: [45, 160], c: ['#94949D', '#8F00FF'] },
+    { w: [110, 90, 130], c: ['#E5B8FF', '#94949D', '#F5F3EF'] },
+    { w: [65, 190], c: ['#E066FF', '#D6D3CD'] },
+    { w: [140, 80], c: ['#F5F3EF', '#8F00FF'] },
+    { w: [55, 110, 90], c: ['#94949D', '#E5B8FF', '#E066FF'] },
+    { w: [95, 150], c: ['#8F00FF', '#F5F3EF'] },
+    { w: [70, 80], c: ['#E5B8FF', '#94949D'] },
   ];
 
   lines.forEach((line, row) => {
     let x = 42;
     const y = 76 + row * 34;
     if (row === 3) {
-      ctx.fillStyle = 'rgba(255,77,46,0.09)';
+      ctx.fillStyle = 'rgba(143, 0, 255, 0.09)';
       ctx.fillRect(0, y - 8, width, 26);
     }
     line.w.forEach((segW, j) => {
@@ -56,7 +56,7 @@ function createMonitorCodeTexture() {
   ctx.globalAlpha = 1;
 
   // Cursor block
-  ctx.fillStyle = '#FF4D2E';
+  ctx.fillStyle = '#8F00FF';
   ctx.fillRect(310, 178, 8, 16);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -383,7 +383,7 @@ export default function DeveloperDeskScene({ sectionRef }) {
   if (fallback) {
     return (
       <div className="flex h-full w-full items-center justify-center rounded-3xl border border-white/[0.08] bg-[#0D0D10] p-8 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF7A52]">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#E066FF]">
           Interactive Developer Workspace
         </p>
       </div>

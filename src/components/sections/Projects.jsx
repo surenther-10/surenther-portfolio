@@ -1,495 +1,220 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Github,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import CurvedWebGLCarousel from '../three/CurvedWebGLCarousel';
 import ProjectModal from '../ui/ProjectModal';
 import EmberAtmosphere from '../ui/EmberAtmosphere';
 import { portfolioData } from '../../data/portfolioData';
-import { prefersReducedMotion } from '../../lib/gsapConfig';
+import { CAROUSEL_CONFIG } from '../../data/carouselConfig';
 
-const AUTO_SPEED_PX = 108; // smooth continuous right → left flow (px/sec)
+/**
+ * Splits text into individual animated letter spans so that when the carousel settles,
+ * each character reveals sequentially. While moving, the heading fades & blurs out cleanly.
+ */
+function AnimatedTitle({ text, isMoving }) {
+  const chars = useMemo(() => Array.from(text || ''), [text]);
 
-function getRibbonLayout(width) {
-  if (width < 640) {
-    return {
-      itemW: 290,
-      itemH: 205,
-      gap: 10,
-      stripW: 4,
-      canvasH: 340,
-      waveAmp: 46,
-    };
-  }
-  if (width < 1024) {
-    return {
-      itemW: 410,
-      itemH: 280,
-      gap: 12,
-      stripW: 3,
-      canvasH: 450,
-      waveAmp: 66,
-    };
-  }
-  return {
-    itemW: 510,
-    itemH: 340,
-    gap: 14,
-    stripW: 2,
-    canvasH: 540,
-    waveAmp: 82,
-  };
-}
-
-// Broad, sculptural single-cycle Reel Flux wave across the full-bleed filmstrip
-// Top and bottom contours bow gracefully together with gentle organic pinch (no choppy ripples).
-function sampleReelCurve(screenX, width, waveAmp, phase) {
-  const nx = screenX / Math.max(1, width);
-  const s = Math.sin(nx * Math.PI * 2.0 + phase);
-  const c = Math.cos(nx * Math.PI * 2.0 + phase * 0.72);
-  return {
-    topOffset: s * waveAmp * 0.82 - c * waveAmp * 0.28,
-    bottomOffset: s * waveAmp * 0.52 + c * waveAmp * 0.34,
-  };
+  return (
+    <h3
+      aria-label={text}
+      className={`inline-flex flex-wrap justify-center font-semibold uppercase leading-none tracking-[0.02em] text-white transition-all duration-300 ease-out ${
+        isMoving ? 'translate-y-1 opacity-0 blur-[6px]' : 'translate-y-0 opacity-100 blur-0'
+      }`}
+      style={{
+        fontFamily: 'var(--font-condensed)',
+        fontSize: 'clamp(1.9rem, 3.4vw, 2.7rem)',
+      }}
+    >
+      {chars.map((char, idx) => (
+        <span
+          key={`${text}-${idx}`}
+          className="inline-block transition-all duration-300 ease-out"
+          style={{
+            transitionDelay: isMoving ? '0ms' : `${idx * 24}ms`,
+            opacity: isMoving ? 0 : 1,
+            transform: isMoving ? 'translateY(10px)' : 'translateY(0)',
+            filter: isMoving ? 'blur(5px)' : 'blur(0px)',
+          }}
+        >
+          {char === ' ' ? '\u00A0' : char}
+        </span>
+      ))}
+    </h3>
+  );
 }
 
 export default function Projects() {
-  const projects = portfolioData.projects || [];
-  const total = projects.length;
+  const allProjects = portfolioData.projects || [];
 
-  const sectionRef = useRef(null);
-  const canvasRef = useRef(null);
-  const imagesRef = useRef([]);
-  const layoutRef = useRef(getRibbonLayout(1280));
-
-  const offsetRef = useRef(0);
-  const speedRef = useRef(0);
-  const impulseRef = useRef(0);
-  const flareScaleRef = useRef(1);
-  const isHoveredRef = useRef(false);
-  const isInViewRef = useRef(true);
-  const isTabActiveRef = useRef(true);
-  const modalOpenRef = useRef(false);
-
-  const dragRef = useRef({
-    active: false,
-    startX: 0,
-    lastX: 0,
-    lastTime: 0,
-    moved: false,
-  });
-
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isMoving, setIsMoving] = useState(false);
+  const [previewActive, setPreviewActive] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-  const [isDraggingUI, setIsDraggingUI] = useState(false);
+  const [frameSize, setFrameSize] = useState({ width: 360, height: 225 });
 
-  const activeProject = projects[activeIndex] || projects[0];
-  modalOpenRef.current = Boolean(selectedProject);
+  const activeProject = allProjects[activeIdx] || allProjects[0];
 
-  // Preload verified project cover images dynamically
-  useEffect(() => {
-    const loaded = projects.map((proj) => {
-      const src = proj.screenshots?.[0]?.src;
-      if (!src) return null;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      return img;
-    });
-    imagesRef.current = loaded;
-  }, [projects]);
-
-  // Smooth inertial nudge for Previous / Next controls
-  const nudgeBy = useCallback((dir) => {
-    const { itemW, gap } = layoutRef.current;
-    impulseRef.current += dir * (itemW + gap) * 1.1;
-  }, []);
-
-  // Listen for smooth navigation selections from Project Insights cards
+  // Listen for direct project selection from Skills -> Project Insights cards
   useEffect(() => {
     const onSelectProject = (e) => {
       const targetId = e.detail?.id;
-      if (!targetId || total === 0) return;
-      const idx = projects.findIndex((p) => p.id === targetId);
-      if (idx < 0) return;
-
-      const { itemW, gap } = layoutRef.current;
-      const unitW = itemW + gap;
-      const loopW = unitW * total;
-      const centerX = (canvasRef.current?.clientWidth || window.innerWidth) * 0.5;
-      const desiredOffset = (idx * unitW + itemW * 0.5 - centerX + loopW) % loopW;
-      let delta = desiredOffset - offsetRef.current;
-      if (delta > loopW / 2) delta -= loopW;
-      if (delta < -loopW / 2) delta += loopW;
-      impulseRef.current = delta;
+      if (!targetId) return;
+      const found = allProjects.find((p) => p.id === targetId);
+      if (found) setSelectedProject(found);
     };
-
     window.addEventListener('portfolio:select-project', onSelectProject);
     return () => window.removeEventListener('portfolio:select-project', onSelectProject);
-  }, [projects, total]);
-
-  // Main Reel Flux Canvas 2D Optical Refraction Ribbon
-  useEffect(() => {
-    const sectionEl = sectionRef.current;
-    const canvas = canvasRef.current;
-    if (!sectionEl || !canvas || total === 0) return undefined;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-
-    const reducedMotion = prefersReducedMotion();
-    let width = window.innerWidth;
-    let height = layoutRef.current.canvasH;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      layoutRef.current = getRibbonLayout(window.innerWidth);
-      width = canvas.parentElement?.clientWidth || window.innerWidth;
-      height = layoutRef.current.canvasH;
-      dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const onVisibility = () => {
-      isTabActiveRef.current = !document.hidden;
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', onVisibility);
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isInViewRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(sectionEl);
-
-    let rafId = 0;
-    let lastNow = performance.now();
-    let wavePhase = 0.65;
-
-    const drawRibbon = (now) => {
-      rafId = requestAnimationFrame(drawRibbon);
-      const dt = Math.min((now - lastNow) * 0.001, 0.05);
-      lastNow = now;
-
-      if (!isInViewRef.current || !isTabActiveRef.current) return;
-
-      const { itemW, itemH, gap, stripW, waveAmp } = layoutRef.current;
-      const unitW = itemW + gap;
-      const loopW = unitW * total;
-
-      // Update continuous ribbon motion with smooth inertia & hover pause
-      if (!dragRef.current.active) {
-        const shouldAuto = !reducedMotion && !isHoveredRef.current && !modalOpenRef.current;
-        const targetSpeed = shouldAuto ? AUTO_SPEED_PX : 0;
-
-        if (Math.abs(impulseRef.current) > 1.2) {
-          const step = impulseRef.current * Math.min(1, dt * 4.8);
-          offsetRef.current += step;
-          impulseRef.current -= step;
-          speedRef.current += (step / Math.max(dt, 0.008) - speedRef.current) * Math.min(1, dt * 8);
-        } else {
-          impulseRef.current = 0;
-          speedRef.current += (targetSpeed - speedRef.current) * Math.min(1, dt * 4.0);
-          offsetRef.current += speedRef.current * dt;
-        }
-      }
-
-      offsetRef.current = ((offsetRef.current % loopW) + loopW) % loopW;
-
-      // Wave glides subtly with ribbon motion and relaxes flatter when paused/hovered
-      const speedNorm = Math.min(1.6, Math.abs(speedRef.current) / AUTO_SPEED_PX);
-      wavePhase += (speedRef.current / Math.max(width, 1)) * Math.PI * 1.15 * dt;
-      const targetWaveScale = reducedMotion ? 0 : 0.24 + speedNorm * 0.76;
-      flareScaleRef.current += (targetWaveScale - flareScaleRef.current) * Math.min(1, dt * 3.6);
-      const activeAmp = waveAmp * flareScaleRef.current;
-
-      const baseTop = (height - itemH) * 0.5;
-      const centerX = width * 0.5;
-
-      // Sync active project caption to whichever screenshot crosses center
-      const centerRibbonPos = (offsetRef.current + centerX) % loopW;
-      const centeredIdx = Math.floor(centerRibbonPos / unitW) % total;
-      setActiveIndex((prev) => (prev !== centeredIdx ? centeredIdx : prev));
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw every visible tiled image slice bowed inside the sculptural full-bleed ribbon
-      const startSlot = Math.floor((offsetRef.current - itemW) / unitW);
-      const endSlot = Math.ceil((offsetRef.current + width + itemW) / unitW);
-
-      for (let slot = startSlot; slot <= endSlot; slot += 1) {
-        const projIdx = ((slot % total) + total) % total;
-        const img = imagesRef.current[projIdx];
-        const drawX = slot * unitW - offsetRef.current;
-
-        if (drawX + itemW < -10 || drawX > width + 10) continue;
-
-        if (!img || !img.complete || !img.naturalWidth) {
-          ctx.fillStyle = '#121010';
-          ctx.fillRect(drawX, baseTop, itemW, itemH);
-          continue;
-        }
-
-        // Compute object-fit: cover crop box
-        const imgRatio = img.naturalWidth / img.naturalHeight;
-        const boxRatio = itemW / itemH;
-        let sxCrop = 0;
-        let syCrop = 0;
-        let swCrop = img.naturalWidth;
-        let shCrop = img.naturalHeight;
-        if (imgRatio > boxRatio) {
-          swCrop = img.naturalHeight * boxRatio;
-          sxCrop = (img.naturalWidth - swCrop) * 0.5;
-        } else {
-          shCrop = img.naturalWidth / boxRatio;
-          syCrop = (img.naturalHeight - shCrop) * 0.5;
-        }
-
-        const cols = Math.ceil(itemW / stripW);
-        for (let c = 0; c < cols; c += 1) {
-          const localX = c * stripW;
-          const curW = Math.min(stripW, itemW - localX);
-          const screenX = drawX + localX;
-
-          if (screenX + curW < 0 || screenX > width) continue;
-
-          const sample = sampleReelCurve(screenX, width, activeAmp, wavePhase);
-          const topY = baseTop + sample.topOffset;
-          const bottomY = baseTop + itemH + sample.bottomOffset;
-          const destH = Math.max(24, bottomY - topY);
-
-          const srcX = sxCrop + (localX / itemW) * swCrop;
-          const srcW = (curW / itemW) * swCrop;
-
-          ctx.drawImage(
-            img,
-            srcX,
-            syCrop,
-            srcW,
-            shCrop,
-            screenX,
-            topY,
-            curW + 0.55,
-            destH
-          );
-        }
-      }
-
-      // Ultra-subtle dark vignette fading only outermost 3% cleanly into #050506
-      const edgeW = Math.min(90, width * 0.08);
-      const leftFade = ctx.createLinearGradient(0, 0, edgeW, 0);
-      leftFade.addColorStop(0, '#050506');
-      leftFade.addColorStop(1, 'rgba(5, 5, 6, 0)');
-      ctx.fillStyle = leftFade;
-      ctx.fillRect(0, 0, edgeW, height);
-
-      const rightFade = ctx.createLinearGradient(width - edgeW, 0, width, 0);
-      rightFade.addColorStop(0, 'rgba(5, 5, 6, 0)');
-      rightFade.addColorStop(1, '#050506');
-      ctx.fillStyle = rightFade;
-      ctx.fillRect(width - edgeW, 0, edgeW, height);
-    };
-
-    rafId = requestAnimationFrame(drawRibbon);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      io.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [total]);
-
-  // Pointer drag / touch swipe handlers
-  const handlePointerDown = (e) => {
-    if (total <= 1) return;
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      lastX: e.clientX,
-      lastTime: performance.now(),
-      moved: false,
-    };
-    impulseRef.current = 0;
-    setIsDraggingUI(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-
-  const handlePointerMove = (e) => {
-    if (!dragRef.current.active) return;
-    const now = performance.now();
-    const dx = e.clientX - dragRef.current.lastX;
-    const totalDx = e.clientX - dragRef.current.startX;
-    const dt = Math.max(8, now - dragRef.current.lastTime) * 0.001;
-
-    if (Math.abs(totalDx) > 7) dragRef.current.moved = true;
-
-    offsetRef.current -= dx;
-    speedRef.current = -dx / dt;
-
-    dragRef.current.lastX = e.clientX;
-    dragRef.current.lastTime = now;
-  };
-
-  const handlePointerUp = (e) => {
-    if (!dragRef.current.active) return;
-    dragRef.current.active = false;
-    setIsDraggingUI(false);
-
-    if (!dragRef.current.moved && canvasRef.current) {
-      const rect = canvasRef.current.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const { itemW, gap } = layoutRef.current;
-      const unitW = itemW + gap;
-      const loopW = unitW * total;
-      const ribbonX = (((offsetRef.current + clickX) % loopW) + loopW) % loopW;
-      const clickedIdx = Math.floor(ribbonX / unitW) % total;
-      const localX = ribbonX % unitW;
-      if (localX <= itemW && projects[clickedIdx]) {
-        setSelectedProject(projects[clickedIdx]);
-      }
-    }
-  };
-
-  if (total === 0) return null;
+  }, [allProjects]);
 
   return (
     <section
       id="projects"
-      ref={sectionRef}
-      className="relative w-full overflow-x-clip bg-[#050506] py-20 sm:py-28"
+      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-x-clip bg-[#050505] py-20 sm:py-24"
+      style={{
+        background: `
+          radial-gradient(ellipse 68% 54% at 50% 48%, rgba(143, 0, 255, 0.16), transparent 72%),
+          linear-gradient(180deg, #050505 0%, #090610 50%, #050505 100%)
+        `,
+      }}
     >
-      {/* Shared Ambient Ember Universe (Projects) */}
-      <EmberAtmosphere variant="projects" />
-
-      {/* Subtle warm top separator */}
+      {/* Top subtle electric-purple seam */}
       <div
         aria-hidden="true"
-        className="relative z-10 mx-auto mb-14 h-px max-w-6xl bg-gradient-to-r from-transparent via-[#FF6B2B]/30 to-transparent sm:mb-16"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8F00FF]/35 to-transparent"
       />
 
-      {/* Minimalist Top Header + Active Project Title (matching Reel Flux layout) */}
-      <div className="relative z-10 mx-auto max-w-6xl px-5 text-center sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#FF7A38]">
-          03 — PROJECTS
-        </p>
-        <h2
-          className="mt-2.5 font-bold uppercase leading-[0.88] tracking-[-0.03em] text-white"
-          style={{
-            fontFamily: 'var(--font-condensed)',
-            fontSize: 'clamp(2.5rem, 5.2vw, 4.2rem)',
-          }}
-        >
-          BUILT. TESTED. <span className="text-[#FF6B2B]">CREATED.</span>
-        </h2>
+      <EmberAtmosphere variant="projects" />
 
-        {activeProject && (
-          <p
-            key={activeProject.id || activeIndex}
-            className="mt-5 font-display text-lg font-medium tracking-tight text-white/90 sm:text-xl"
+      {/* Section Title */}
+      <div className="relative z-30 mx-auto mb-12 flex w-full max-w-6xl flex-col gap-5 px-5 sm:mb-16 sm:flex-row sm:items-end sm:justify-between sm:px-8 md:pl-24 lg:pl-16">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-[0.26em] text-[#FF00F5]">
+            03 — PROJECTS
+          </span>
+          <h2
+            className="mt-2 font-bold uppercase leading-[0.88] tracking-[-0.03em] text-white"
+            style={{
+              fontFamily: 'var(--font-condensed)',
+              fontSize: 'clamp(2.45rem, 5vw, 4.4rem)',
+            }}
           >
-            {activeProject.title}
-          </p>
-        )}
-      </div>
-
-      {/* ─── REEL FLUX OPTICAL EDGE-WARP INFINITE RIBBON ─── */}
-      <div
-        onMouseEnter={() => {
-          isHoveredRef.current = true;
-        }}
-        onMouseLeave={() => {
-          isHoveredRef.current = false;
-        }}
-        className="relative z-10 mt-2 w-full overflow-hidden sm:mt-3"
-      >
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          aria-label="Continuous flowing project gallery — hover to pause, drag to move, click any image for details"
-          className={`block w-full select-none ${
-            isDraggingUI ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-          style={{ touchAction: 'pan-y' }}
-        />
-      </div>
-
-      {/* ─── CLEAN CENTERED COUNTER, DESCRIPTION & CONTROLS ─── */}
-      {activeProject && (
-        <div className="relative z-20 mx-auto mt-3 max-w-2xl px-5 text-center sm:mt-4">
-          <div className="flex items-center justify-center gap-3 font-mono text-xs uppercase tracking-[0.22em]">
-            <span className="text-white/90">
-              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+            BUILT. TESTED.{' '}
+            <span className="bg-gradient-to-r from-[#8F00FF] to-[#FF00F5] bg-clip-text text-transparent">
+              CREATED.
             </span>
-            <span className="h-1 w-1 rounded-full bg-[#FF6B2B]" aria-hidden="true" />
-            <span className="text-[#FF8A4A]">{activeProject.category}</span>
-          </div>
+          </h2>
+        </div>
+      </div>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#A8A098] sm:text-base">
-            {activeProject.tagline || activeProject.description}
-          </p>
+      {/* ─── 32×32 WEBGL CURVED INFINITE CAROUSEL ─── */}
+      <div className="relative z-10 w-full">
+        <div className="relative w-full">
+          <CurvedWebGLCarousel
+            projects={allProjects}
+            filterKey="all"
+            viewMode="carousel"
+            onActiveChange={setActiveIdx}
+            onMovingChange={setIsMoving}
+            onPreviewChange={setPreviewActive}
+            onOpenProject={setSelectedProject}
+            onCardSizeChange={setFrameSize}
+          />
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => nudgeBy(-1)}
-              aria-label="Previous project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#100E0D] text-white transition-colors duration-200 hover:border-[#FF6B2B]/55 hover:text-[#FFA45B]"
+          {/* Fixed Center Card Autoplay Preview Slide-Up Overlay (non-blocking) */}
+          {activeProject && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 z-15 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[10px]"
+              style={{
+                width: `${frameSize.width}px`,
+                height: `${frameSize.height}px`,
+              }}
             >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+              <div
+                className="flex h-full w-full flex-col justify-end bg-gradient-to-t from-[#050505]/85 via-[#050505]/20 to-transparent p-3.5 transition-transform ease-out"
+                style={{
+                  transitionDuration: `${CAROUSEL_CONFIG.previewSlideMs}ms`,
+                  transform:
+                    previewActive && !isMoving ? 'translateY(0%)' : 'translateY(102%)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-white/90">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF00F5] animate-pulse" />
+                    Preview
+                  </span>
+                  <span className="truncate text-[#D9A7FF]">{activeProject.category}</span>
+                </div>
+                {/* 4s progress bar matching autoplayHoldMs */}
+                <div className="mt-2 h-[2px] w-full overflow-hidden rounded-full bg-white/20">
+                  <div
+                    key={previewActive ? `play-${activeProject.id}-${activeIdx}` : 'idle'}
+                    className="h-full origin-left bg-gradient-to-r from-[#8F00FF] to-[#FF00F5]"
+                    style={{
+                      width: previewActive && !isMoving ? '100%' : '0%',
+                      transitionProperty: 'width',
+                      transitionTimingFunction: 'linear',
+                      transitionDuration:
+                        previewActive && !isMoving
+                          ? `${CAROUSEL_CONFIG.autoplayHoldMs}ms`
+                          : '0ms',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
+          {/* Fixed Center 1px Crosshair Frame with Small "+" Corner Marks */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 scale-100 border border-white/[0.22] opacity-100 transition-all duration-300"
+            style={{
+              width: `${frameSize.width + 14}px`,
+              height: `${frameSize.height + 14}px`,
+            }}
+          >
+            <span className="absolute -left-[6px] -top-[9px] font-mono text-[13px] leading-none text-[#FF00F5]/80">
+              +
+            </span>
+            <span className="absolute -right-[6px] -top-[9px] font-mono text-[13px] leading-none text-[#FF00F5]/80">
+              +
+            </span>
+            <span className="absolute -bottom-[9px] -left-[6px] font-mono text-[13px] leading-none text-[#FF00F5]/80">
+              +
+            </span>
+            <span className="absolute -bottom-[9px] -right-[6px] font-mono text-[13px] leading-none text-[#FF00F5]/80">
+              +
+            </span>
+          </div>
+        </div>
+
+        {/* Centered Project Title & Subtitle (Letter-by-letter reveal after settling) */}
+        {activeProject && (
+          <div className="relative z-30 mx-auto mt-10 flex max-w-xl flex-col items-center px-5 text-center sm:mt-12">
+            <AnimatedTitle text={activeProject.title} isMoving={isMoving} />
+            <p
+              className={`mt-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#D9A7FF] transition-all duration-300 ease-out ${
+                isMoving ? 'translate-y-1 opacity-0 blur-[4px]' : 'translate-y-0 opacity-100 blur-0'
+              }`}
+            >
+              {activeProject.subtitle}
+            </p>
             <button
               type="button"
               onClick={() => setSelectedProject(activeProject)}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF6B2B] px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A0807] transition-all duration-300 hover:bg-[#FF8547] hover:shadow-[0_0_24px_rgba(255,107,43,0.45)]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#A855F7]/45 bg-[#120A1E]/75 px-4 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white transition hover:border-[#FF00F5]/75 hover:bg-[#8F00FF]/35"
             >
-              <span>View Project</span>
+              <span>Open Project</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
-
-            {activeProject.links?.github && (
-              <a
-                href={activeProject.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-[#100E0D]/85 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E8E2DC] transition-all duration-300 hover:border-[#FF6B2B]/55 hover:bg-[#FF6B2B]/[0.1] hover:text-white"
-              >
-                <Github className="h-3.5 w-3.5" />
-                <span>GitHub</span>
-              </a>
-            )}
-
-            <button
-              type="button"
-              onClick={() => nudgeBy(1)}
-              aria-label="Next project"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-[#100E0D] text-white transition-colors duration-200 hover:border-[#FF6B2B]/55 hover:text-[#FFA45B]"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">
+              Drag · Wheel · Arrow Keys · Click center card
+            </p>
           </div>
+        )}
+      </div>
 
-          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.22em] text-white/35">
-            Hover to pause · Drag or swipe to move · Click any project for details
-          </p>
-        </div>
-      )}
-
-      {/* Full-Screen Project Detail Modal */}
+      {/* Full Detailed Project Insights Modal */}
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}

@@ -286,7 +286,7 @@ export default function IntroSequence({ onDone }) {
         className="absolute inset-0 bg-[#040405]"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse 68% 64% at 54% 44%, rgba(255, 72, 36, 0.14), rgba(8, 6, 6, 0.94) 68%, #040405 100%)',
+            'radial-gradient(ellipse 68% 64% at 54% 44%, rgba(143, 0, 255, 0.14), rgba(8, 6, 6, 0.94) 68%, #040405 100%)',
         }}
       />
 
@@ -309,7 +309,7 @@ export default function IntroSequence({ onDone }) {
             className="absolute inset-0 h-full w-full object-contain object-bottom"
             style={{
               clipPath: 'inset(14% 0% 54% 0%)',
-              filter: 'drop-shadow(-6px 0 0 rgba(255, 77, 46, 0.85)) contrast(1.12)',
+              filter: 'drop-shadow(-6px 0 0 rgba(143, 0, 255, 0.85)) contrast(1.12)',
             }}
           />
           <img
@@ -347,7 +347,7 @@ export default function IntroSequence({ onDone }) {
           {/* Subtle orange impact ripple under the anchor "N" */}
           <div
             ref={impactRingRef}
-            className="pointer-events-none absolute left-[41%] top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FF6B2B]/65 opacity-0 blur-[1px]"
+            className="pointer-events-none absolute left-[41%] top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#8F00FF]/65 opacity-0 blur-[1px]"
           />
 
           <p
@@ -365,7 +365,7 @@ export default function IntroSequence({ onDone }) {
                 }}
                 className={`inline-block will-change-transform ${
                   char === ' ' ? 'w-[0.24em]' : ''
-                } ${idx === FULL_NAME.length - 1 ? 'text-[#FF4D2E]' : ''}`}
+                } ${idx === FULL_NAME.length - 1 ? 'text-[#8F00FF]' : ''}`}
               >
                 {char === ' ' ? '\u00A0' : char}
               </span>

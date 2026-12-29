@@ -1,31 +1,41 @@
 @import "tailwindcss";
 
+:root {
+  --neon-bg: #050505;
+  --neon-surface: #161616;
+  --neon-surface-elevated: #1c1824;
+  --neon-purple: #8f00ff;
+  --neon-pink: #ff00f5;
+  --neon-lilac: #d9a7ff;
+  --neon-white: #ffffff;
+}
+
 @theme {
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-condensed: "Barlow Condensed", "Space Grotesk", ui-sans-serif, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #050506;
-  --color-surface: #0c0c0f;
-  --color-surface-elevated: #141419;
-  --color-flame: #ff4d2e;
-  --color-ember: #ff7a52;
-  --color-amber-soft: #ffb08a;
+  --color-obsidian: #050505;
+  --color-surface: #161616;
+  --color-surface-elevated: #1c1824;
+  --color-flame: #8f00ff;
+  --color-ember: #ff00f5;
+  --color-amber-soft: #d9a7ff;
 }
 
 @layer base {
   html {
-    background-color: #050506;
-    color: #f5f3ef;
+    background-color: var(--neon-bg);
+    color: var(--neon-white);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
   }
 
   body {
-    background-color: #050506;
-    color: #f5f3ef;
+    background-color: var(--neon-bg);
+    color: var(--neon-white);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -49,43 +59,116 @@
   background-size: 64px 64px;
 }
 
-/* High-contrast charcoal glass surface system */
+/* High-contrast dark-grey glass surface system */
 .glass-panel {
-  background: rgba(13, 13, 16, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(22, 22, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 18px 44px -24px rgba(0, 0, 0, 0.9);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 18px 44px -24px rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 
 .glass-panel-hover {
   transition:
-    border-color 0.35s ease,
-    background 0.35s ease,
-    box-shadow 0.35s ease;
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(255, 77, 46, 0.34);
-  background: rgba(19, 19, 24, 0.84);
+  border-color: rgba(255, 0, 245, 0.55);
+  background: rgba(28, 22, 36, 0.9);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 24px 60px -22px rgba(0, 0, 0, 0.92),
-    0 0 28px rgba(255, 77, 46, 0.1);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px -22px rgba(0, 0, 0, 0.94),
+    0 0 28px rgba(143, 0, 255, 0.22);
 }
 
-/* Dramatic high-contrast bone-white & orange-red typography */
+/* ── Global Negative / Inverted Hover Interactions ── */
+@layer components {
+  /* Buttons: smooth electric negative inversion on hover */
+  main button:not(:disabled),
+  main a[download],
+  main a[href^="mailto:"],
+  header nav a,
+  footer a {
+    transition:
+      background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Crisp negative inversion for navbar links & dock social icons */
+  header nav ul a:hover,
+  aside a:hover {
+    background-color: #ffffff !important;
+    color: #050505 !important;
+    border-color: #ff00f5 !important;
+    box-shadow: 0 0 20px rgba(255, 0, 245, 0.35), 0 0 36px rgba(143, 0, 255, 0.2);
+  }
+
+  header nav ul a:hover svg,
+  aside a:hover svg {
+    color: #8f00ff !important;
+  }
+
+  /* Buttons invert into bold high-contrast white/black with electric-pink glow */
+  main button:not(:disabled):hover,
+  main a[download]:hover {
+    background: #ffffff !important;
+    color: #050505 !important;
+    border-color: #ff00f5 !important;
+    box-shadow:
+      0 0 24px rgba(255, 0, 245, 0.42),
+      0 0 42px rgba(143, 0, 255, 0.26);
+  }
+
+  main button:not(:disabled):hover svg,
+  main a[download]:hover svg {
+    color: #8f00ff !important;
+  }
+
+  main button:not(:disabled):hover span,
+  main a[download]:hover span {
+    color: #050505 !important;
+  }
+
+  /* Negative hover on mobile touch press */
+  main button:not(:disabled):active,
+  main a[download]:active,
+  aside a:active {
+    transform: scale(0.97);
+    filter: brightness(1.08);
+  }
+
+  /* Clean subtle negative inversion for project, skill & certificate cards */
+  .exposure-project-card:hover,
+  .cert-card-interactive:hover,
+  .skill-card-interactive:hover {
+    border-color: rgba(255, 0, 245, 0.72) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 20px 54px -20px rgba(143, 0, 255, 0.38),
+      0 0 24px rgba(255, 0, 245, 0.22);
+  }
+}
+
+/* Dramatic high-contrast white & electric purple/pink typography */
 .text-gradient-platinum {
-  background: linear-gradient(135deg, #ffffff 0%, #f5f3ef 58%, #b8b8c2 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f5f2ff 58%, #c9c2d6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-gradient-accent {
-  background: linear-gradient(115deg, #ff4d2e 0%, #ff8a5b 48%, #f5f3ef 100%);
+  background: linear-gradient(115deg, #8f00ff 0%, #ff00f5 52%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -106,27 +189,27 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #050506;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(143, 0, 255, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 77, 46, 0.45);
+  background: rgba(255, 0, 245, 0.65);
 }
 
 /* Interactive hover/tap card effect for Technologies Explored Through Projects */
 .exposure-project-card {
   position: relative;
   z-index: 1;
-  background: rgba(13, 13, 16, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(22, 22, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 16px 40px -24px rgba(0, 0, 0, 0.9);
+    0 16px 40px -24px rgba(0, 0, 0, 0.92);
   transition:
     transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -139,12 +222,12 @@
 .exposure-project-card:hover {
   z-index: 10;
   transform: scale(1.03);
-  background: rgba(22, 22, 27, 0.9);
-  border-color: rgba(255, 77, 46, 0.42);
+  background: rgba(28, 22, 36, 0.94);
+  border-color: rgba(255, 0, 245, 0.6);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
     0 24px 56px -20px rgba(0, 0, 0, 0.94),
-    0 0 30px rgba(255, 77, 46, 0.16);
+    0 0 32px rgba(143, 0, 255, 0.24);
 }
 
 .exposure-project-card:active {
@@ -153,7 +236,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .exposure-cards-grid:hover .exposure-project-card:not(:hover) {
-    opacity: 0.76;
+    opacity: 0.78;
   }
 }
 
@@ -235,100 +318,20 @@
 .hero-contour-delay-3 { animation-delay: -9.8s; }
 .hero-scan-line { animation: hero-scan-sweep 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.4s 1 both; }
 
-/* One-shot digital RGB glitch burst on hero portrait hover */
-@keyframes glitch-slice-a {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(16% 0 64% 0);
-  }
-  18% {
-    opacity: 0.72;
-    transform: translate3d(-10px, 0, 0);
-    clip-path: inset(22% 0 52% 0);
-  }
-  42% {
-    opacity: 0.58;
-    transform: translate3d(8px, 0, 0);
-    clip-path: inset(40% 0 38% 0);
-  }
-  68% {
-    opacity: 0.4;
-    transform: translate3d(-5px, 0, 0);
-    clip-path: inset(12% 0 68% 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(20% 0 60% 0);
-  }
+/* Subtle cursor-reactive electric-purple/pink text illumination */
+h1, h2, h3, h4, h5, h6, p, li, label, nav a {
+  transition: text-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes glitch-slice-b {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(58% 0 18% 0);
-  }
-  22% {
-    opacity: 0.68;
-    transform: translate3d(9px, 0, 0);
-    clip-path: inset(54% 0 24% 0);
-  }
-  48% {
-    opacity: 0.52;
-    transform: translate3d(-7px, 0, 0);
-    clip-path: inset(66% 0 14% 0);
-  }
-  74% {
-    opacity: 0.34;
-    transform: translate3d(4px, 0, 0);
-    clip-path: inset(48% 0 34% 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(58% 0 18% 0);
-  }
-}
-
-@keyframes glitch-main-jolt {
-  0% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(3px, 0, 0); }
-  42% { transform: translate3d(-3px, 0, 0); }
-  66% { transform: translate3d(1.5px, 0, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes glitch-scanline-flash {
-  0% { opacity: 0; }
-  22% { opacity: 0.38; }
-  55% { opacity: 0.16; }
-  100% { opacity: 0; }
-}
-
-.animate-glitch-slice-a {
-  animation: glitch-slice-a 420ms steps(2, end) both;
-}
-
-.animate-glitch-slice-b {
-  animation: glitch-slice-b 420ms steps(2, end) both;
-}
-
-.animate-glitch-main {
-  animation: glitch-main-jolt 360ms steps(2, end) both;
-}
-
-.animate-glitch-scanline {
-  animation: glitch-scanline-flash 420ms ease-out both;
+[data-cursor-text="active"] {
+  text-shadow:
+    0 0 18px rgba(143, 0, 255, 0.42),
+    0 0 8px rgba(255, 0, 245, 0.26);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-glitch-slice-a,
-  .animate-glitch-slice-b,
-  .animate-glitch-main,
-  .animate-glitch-scanline {
-    animation: none !important;
+  [data-cursor-text="active"] {
+    text-shadow: none;
   }
 }
 
@@ -336,9 +339,151 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Polished chrome/silver lining with narrow studio-light sweep on "WHO I REALLY AM" */
+@keyframes about-metallic-sweep {
+  0%, 10% { background-position: 175% 50%; }
+  48% { background-position: -75% 50%; }
+  100% { background-position: -75% 50%; }
+}
+
+.about-metallic-heading {
+  background-image: linear-gradient(
+    112deg,
+    #b8becb 0%,
+    #e2e6ef 26%,
+    #d8dce6 38%,
+    #e8dcff 44%,
+    #ffffff 48%,
+    #ffffff 50%,
+    #ece6ff 54%,
+    #cbd0dc 62%,
+    #e7eaf2 100%
+  );
+  background-size: 280% 100%;
+  background-position: 175% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 10px rgba(235, 240, 255, 0.24))
+    drop-shadow(0 0 18px rgba(176, 128, 255, 0.16));
+  animation: about-metallic-sweep 7.4s cubic-bezier(0.22, 1, 0.36, 1) 2.9s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-metallic-heading {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}
+
+/* Premium interactive glass cards in About section */
+.about-glass-card {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.about-glass-card:hover,
+.about-glass-card:focus-visible {
+  transform: translateY(-6px) scale(1.04);
+  border-color: rgba(196, 148, 255, 0.58);
+  background-color: rgba(20, 13, 28, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 22px 48px -20px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(143, 0, 255, 0.24);
+  outline: none;
+}
+
+.about-glass-card .about-card-icon {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-glass-card:hover .about-card-icon,
+.about-glass-card:focus-visible .about-card-icon {
+  transform: scale(1.06);
+  border-color: rgba(217, 167, 255, 0.45);
+  box-shadow: 0 0 16px rgba(143, 0, 255, 0.32);
+  filter: brightness(1.18) drop-shadow(0 0 6px rgba(196, 148, 255, 0.45));
+}
+
+.about-glass-card .about-card-title {
+  transition: color 280ms ease, text-shadow 280ms ease;
+}
+
+.about-glass-card:hover .about-card-title,
+.about-glass-card:focus-visible .about-card-title {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(217, 167, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-glass-card,
+  .about-glass-card:hover,
+  .about-glass-card:focus-visible,
+  .about-glass-card .about-card-icon,
+  .about-glass-card:hover .about-card-icon {
+    transform: none;
+  }
+}
+
+/* Compact modern technology cards inside Skills section */
+.skill-tech-card {
+  border-color: rgba(168, 85, 247, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 32px -18px rgba(0, 0, 0, 0.9),
+    0 0 16px rgba(143, 0, 255, 0.14);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.skill-tech-card:hover {
+  transform: translateY(-4px) scale(1.045);
+  border-color: rgba(196, 132, 255, 0.8);
+  background-color: rgba(24, 16, 36, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 42px -18px rgba(0, 0, 0, 0.92),
+    0 0 32px rgba(143, 0, 255, 0.42),
+    0 0 14px rgba(196, 161, 255, 0.22);
+}
+
+.skill-tech-card .skill-tech-logo {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-tech-card:hover .skill-tech-logo {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 14px rgba(196, 161, 255, 0.65));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-tech-card,
+  .skill-tech-card:hover,
+  .skill-tech-card .skill-tech-logo,
+  .skill-tech-card:hover .skill-tech-logo {
+    transform: none;
+  }
+}
+
 /* Keyboard focus ring */
 :focus-visible {
-  outline: 2px solid #ff4d2e;
+  outline: 2px solid #ff00f5;
   outline-offset: 3px;
 }
 

@@ -34,8 +34,8 @@ function drawFaceCanvas(ctx, state) {
     290
   );
   rimGlow.addColorStop(0, 'rgba(7, 6, 7, 0)');
-  rimGlow.addColorStop(0.75, 'rgba(255, 130, 56, 0.08)');
-  rimGlow.addColorStop(1, 'rgba(255, 118, 42, 0.24)');
+  rimGlow.addColorStop(0.75, 'rgba(255, 0, 245, 0.08)');
+  rimGlow.addColorStop(1, 'rgba(143, 0, 255, 0.24)');
   ctx.fillStyle = rimGlow;
   ctx.fillRect(0, 0, VISOR_W, VISOR_H);
 
@@ -50,8 +50,8 @@ function drawFaceCanvas(ctx, state) {
       const bx = cx + side * (eyeGap + 38);
       const by = cy + 54;
       const g = ctx.createRadialGradient(bx, by, 2, bx, by, 34);
-      g.addColorStop(0, `rgba(255, 132, 62, ${0.36 * blush})`);
-      g.addColorStop(1, 'rgba(255, 132, 62, 0)');
+      g.addColorStop(0, `rgba(255, 0, 245, ${0.36 * blush})`);
+      g.addColorStop(1, 'rgba(255, 0, 245, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(bx, by, 34, 20, 0, 0, Math.PI * 2);
@@ -71,7 +71,7 @@ function drawFaceCanvas(ctx, state) {
       ctx.strokeStyle = '#FFF7EA';
       ctx.lineWidth = 20;
       ctx.lineCap = 'round';
-      ctx.shadowColor = '#FF9C4D';
+      ctx.shadowColor = '#FF38F7';
       ctx.shadowBlur = 18;
       ctx.beginPath();
       ctx.arc(ex, ey + 18 - lift * 6, 33, Math.PI * 1.12, Math.PI * 1.88, false);
@@ -90,7 +90,7 @@ function drawFaceCanvas(ctx, state) {
       const eyeH = Math.max(7, openH * (1 - blink * 0.94));
       const r = Math.min(24, eyeH * 0.5);
 
-      ctx.shadowColor = '#FF8A3D';
+      ctx.shadowColor = '#FF00F5';
       ctx.shadowBlur = 22;
       ctx.fillStyle = '#FFF6E8';
       drawRoundedRect(ctx, ex - eyeW / 2, ey - eyeH / 2, eyeW, eyeH, r);
@@ -125,7 +125,7 @@ function drawFaceCanvas(ctx, state) {
     const mx = cx;
     const my = cy + 56;
 
-    ctx.shadowColor = '#FF9C4D';
+    ctx.shadowColor = '#FF38F7';
     ctx.shadowBlur = 16;
     ctx.fillStyle = '#FFF7EA';
     ctx.beginPath();
@@ -139,7 +139,7 @@ function drawFaceCanvas(ctx, state) {
     ctx.strokeStyle = 'rgba(255, 240, 218, 0.78)';
     ctx.lineWidth = 6.5;
     ctx.lineCap = 'round';
-    ctx.shadowColor = '#FF8A3D';
+    ctx.shadowColor = '#FF00F5';
     ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.arc(cx, cy + 48, 17, Math.PI * 0.18, Math.PI * 0.82, false);
@@ -191,7 +191,7 @@ function createStudioEnvironment(renderer) {
   // Warm amber-orange studio rim reflection panel
   const rimPanel = new THREE.Mesh(
     new THREE.PlaneGeometry(10, 8),
-    new THREE.MeshBasicMaterial({ color: '#FF7D36', side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: '#9D1CFF', side: THREE.DoubleSide })
   );
   rimPanel.position.set(8.2, 2.2, -2.5);
   rimPanel.lookAt(0, 0, 0);
@@ -294,16 +294,16 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
     scene.add(softFill);
 
     // Warm orange rim light hugging the ivory helmet and copper trim
-    const rimLight = new THREE.DirectionalLight('#FF6A28', 1.95);
+    const rimLight = new THREE.DirectionalLight('#8F00FF', 1.95);
     rimLight.position.set(3.8, 2.0, -3.0);
     scene.add(rimLight);
 
-    const leftRim = new THREE.DirectionalLight('#FF9852', 0.65);
+    const leftRim = new THREE.DirectionalLight('#FF38F7', 0.65);
     leftRim.position.set(-4.0, 1.4, -2.8);
     scene.add(leftRim);
 
     // Subtle warm visor glow spilling softly onto chest & collar
-    const visorBounceLight = new THREE.PointLight('#FF9440', 0.72, 3.6);
+    const visorBounceLight = new THREE.PointLight('#FF00F5', 0.72, 3.6);
     visorBounceLight.position.set(0, 0.35, 1.45);
     scene.add(visorBounceLight);
 
@@ -339,8 +339,8 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
     });
 
     const visorRingGlowMat = new THREE.MeshStandardMaterial({
-      color: '#FFB46E',
-      emissive: '#FF7D2E',
+      color: '#E5B8FF',
+      emissive: '#9D1CFF',
       emissiveIntensity: 1.45,
       roughness: 0.18,
       metalness: 0.25,
@@ -348,7 +348,7 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
 
     const indicatorGlowMat = new THREE.MeshStandardMaterial({
       color: '#FFD099',
-      emissive: '#FF8A38',
+      emissive: '#FF00F5',
       emissiveIntensity: 1.4,
       roughness: 0.18,
     });
@@ -399,7 +399,7 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
     const sCtx = shadowCanvas.getContext('2d');
     const sGrad = sCtx.createRadialGradient(128, 128, 8, 128, 128, 120);
     sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.62)');
-    sGrad.addColorStop(0.55, 'rgba(255, 102, 42, 0.1)');
+    sGrad.addColorStop(0.55, 'rgba(143, 0, 255, 0.1)');
     sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     sCtx.fillStyle = sGrad;
     sCtx.fillRect(0, 0, 256, 256);
@@ -698,9 +698,9 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
     glowCanvas.height = 256;
     const gCtx = glowCanvas.getContext('2d');
     const rg = gCtx.createRadialGradient(128, 128, 60, 128, 128, 128);
-    rg.addColorStop(0, 'rgba(255, 138, 56, 0.48)');
-    rg.addColorStop(0.55, 'rgba(255, 94, 34, 0.16)');
-    rg.addColorStop(1, 'rgba(255, 94, 34, 0)');
+    rg.addColorStop(0, 'rgba(255, 0, 245, 0.48)');
+    rg.addColorStop(0.55, 'rgba(143, 0, 255, 0.16)');
+    rg.addColorStop(1, 'rgba(143, 0, 255, 0)');
     gCtx.fillStyle = rg;
     gCtx.fillRect(0, 0, 256, 256);
     const haloTex = new THREE.CanvasTexture(glowCanvas);
@@ -1010,7 +1010,7 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none absolute right-[8%] top-[8%] z-20 rounded-2xl border border-[#FF8A3D]/50 bg-[#121010]/90 px-4 py-2 font-display text-sm font-medium tracking-wide text-[#FFF6E8] shadow-[0_12px_32px_rgba(0,0,0,0.58),0_0_24px_rgba(255,126,48,0.28)] backdrop-blur-md transition-all duration-300 sm:right-[10%] sm:top-[6%] ${
+        className={`pointer-events-none absolute right-[8%] top-[8%] z-20 rounded-2xl border border-[#FF00F5]/50 bg-[#121010]/90 px-4 py-2 font-display text-sm font-medium tracking-wide text-[#FFF6E8] shadow-[0_12px_32px_rgba(0,0,0,0.58),0_0_24px_rgba(143, 0, 255, 0.28)] backdrop-blur-md transition-all duration-300 sm:right-[10%] sm:top-[6%] ${
           showBubble
             ? 'translate-y-0 scale-100 opacity-100'
             : 'translate-y-2 scale-90 opacity-0'
@@ -1019,7 +1019,7 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
         <span>Hi!</span>
         <span
           aria-hidden="true"
-          className="absolute -bottom-1.5 left-4 h-3 w-3 rotate-45 border-b border-r border-[#FF8A3D]/50 bg-[#121010]/90"
+          className="absolute -bottom-1.5 left-4 h-3 w-3 rotate-45 border-b border-r border-[#FF00F5]/50 bg-[#121010]/90"
         />
       </div>
 
@@ -1028,7 +1028,7 @@ export default function RobotMascotScene({ entranceRef, bubbleVisible }) {
         type="button"
         onClick={handleClick}
         aria-label="Tap to make the 3D robot wave hello or dance"
-        className="group relative h-full w-full cursor-pointer border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A3D]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080A]"
+        className="group relative h-full w-full cursor-pointer border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF00F5]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080A]"
       >
         <div ref={mountRef} className="h-full w-full" />
         <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/[0.08] bg-[#100E10]/75 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8CEC4]/80 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">

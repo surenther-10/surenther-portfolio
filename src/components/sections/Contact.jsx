@@ -25,6 +25,7 @@ export default function Contact() {
   const [formState, setFormState] = useState({
     name: '',
     email: '',
+    subject: '',
     message: '',
     website: '', // honeypot anti-spam field
   });
@@ -35,39 +36,78 @@ export default function Contact() {
     if (!el || prefersReducedMotion()) return undefined;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.contact-draw-line',
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 1.0,
-          ease: 'power3.out',
-          transformOrigin: 'left center',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 76%',
-            once: true,
-          },
-        }
-      );
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          id: 'contact-entrance',
+          trigger: el,
+          start: 'top 82%',
+          toggleActions: 'play none none reverse',
+        },
+      });
 
-      gsap.fromTo(
-        '.contact-reveal',
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.1,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 78%',
-            once: true,
-          },
-        }
-      );
+      // 1. Section intro: label -> heading (progressive gradient) -> line -> description
+      tl.fromTo(
+        '.contact-eyebrow',
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.48, ease: 'power2.out', clearProps: 'transform' },
+        0
+      )
+        .fromTo(
+          '.contact-heading-line',
+          { y: 22, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.62, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' },
+          0.08
+        )
+        .fromTo(
+          '.contact-heading-gradient',
+          { filter: 'brightness(0.45) saturate(0.25)' },
+          { filter: 'brightness(1) saturate(1)', duration: 0.72, ease: 'power2.out' },
+          0.2
+        )
+        .fromTo(
+          '.contact-draw-line',
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.7, ease: 'power3.out', transformOrigin: 'left center' },
+          0.26
+        )
+        .fromTo(
+          '.contact-desc',
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52, ease: 'power2.out', clearProps: 'transform' },
+          0.28
+        )
+        // 2. Left column: Status -> Email -> Phone
+        .fromTo(
+          '.contact-left-card',
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.54, stagger: 0.1, ease: 'power3.out', clearProps: 'transform' },
+          0.28
+        )
+        // 3. Right column: Form panel -> sequential fields -> Send button last -> social cards
+        .fromTo(
+          '.contact-form-panel',
+          { y: 22, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.58, ease: 'power3.out', clearProps: 'transform' },
+          0.22
+        )
+        .fromTo(
+          '.contact-field',
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.44, stagger: 0.08, ease: 'power2.out', clearProps: 'transform' },
+          0.38
+        )
+        .fromTo(
+          '.contact-submit-btn',
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.46, ease: 'power2.out', clearProps: 'transform' },
+          0.62
+        )
+        .fromTo(
+          '.contact-social-card',
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.09, ease: 'power3.out', clearProps: 'transform' },
+          0.66
+        );
     }, el);
 
     return () => ctx.revert();
@@ -126,7 +166,7 @@ export default function Contact() {
 
     // Honeypot check: bots filling the hidden field are silently ignored
     if (formState.website.trim()) {
-      setFormState({ name: '', email: '', message: '', website: '' });
+      setFormState({ name: '', email: '', subject: '', message: '', website: '' });
       setStatus({
         type: 'success',
         message: 'Thank you! Your message has been sent.',
@@ -136,12 +176,13 @@ export default function Contact() {
 
     const name = formState.name.trim();
     const senderEmail = formState.email.trim();
+    const subject = formState.subject.trim();
     const message = formState.message.trim();
 
-    if (!name || !senderEmail || !message) {
+    if (!name || !senderEmail || !subject || !message) {
       setStatus({
         type: 'error',
-        message: 'Please fill in your name, email, and message.',
+        message: 'Please fill in your name, email, subject, and message.',
       });
       return;
     }
@@ -178,12 +219,13 @@ export default function Contact() {
         {
           from_name: name,
           from_email: senderEmail,
+          subject,
           message,
         },
         { publicKey }
       );
 
-      setFormState({ name: '', email: '', message: '', website: '' });
+      setFormState({ name: '', email: '', subject: '', message: '', website: '' });
       setStatus({
         type: 'success',
         message: 'Thank you for reaching out! Your message has been sent and I will get back to you soon.',
@@ -223,8 +265,8 @@ export default function Contact() {
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Heading, Intro, Status Card, Email & Phone */}
           <div className="lg:col-span-5">
-            <div className="contact-reveal">
-              <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#FF7A52]">
+            <div>
+              <div className="contact-eyebrow mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-[#E066FF]">
                 <span className="text-white/40">06</span>
                 <span className="h-px w-6 bg-white/20" aria-hidden="true" />
                 <span>{portfolioData.contact.eyebrow}</span>
@@ -236,21 +278,21 @@ export default function Contact() {
                   fontSize: 'clamp(3.3rem, 6.4vw, 5.2rem)',
                 }}
               >
-                <span className="block">Let&apos;s</span>
-                <span className="text-gradient-accent block">Connect.</span>
+                <span className="contact-heading-line block">Let&apos;s</span>
+                <span className="contact-heading-line contact-heading-gradient text-gradient-accent block">Connect.</span>
               </h2>
               <div
                 aria-hidden="true"
-                className="contact-draw-line mt-5 h-[2px] w-28 bg-gradient-to-r from-[#FF4D2E] to-transparent"
+                className="contact-draw-line mt-5 h-[2px] w-28 bg-gradient-to-r from-[#8F00FF] to-transparent"
               />
-              <p className="mt-4 max-w-md text-base leading-relaxed text-[#A8A098]">
+              <p className="contact-desc mt-4 max-w-md text-base leading-relaxed text-[#A8A098]">
                 {portfolioData.contact.description}
               </p>
             </div>
 
-            <GlassPanel className="contact-reveal mt-8 border-white/[0.09] bg-[#100E0D]/80 p-5 transition-colors duration-300 hover:border-[#FF6B2B]/35">
+            <GlassPanel className="contact-left-card mt-8 border-white/[0.09] bg-[#100E0D]/80 p-5 transition-colors duration-300 hover:border-[#8F00FF]/35">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF6B2B]/25 bg-[#FF6B2B]/[0.08] text-[#FF7A38]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#8F00FF]/25 bg-[#8F00FF]/[0.08] text-[#FF00F5]">
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <div>
@@ -267,12 +309,12 @@ export default function Contact() {
               </div>
             </GlassPanel>
 
-            <div className="contact-reveal mt-4 space-y-3">
+            <div className="mt-4 space-y-3">
               {directItems.map(({ label, value, href, external, icon: Icon }) => {
                 const content = (
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#FF8A4A] transition group-hover:border-[#FF6B2B]/45 group-hover:bg-[#FF6B2B]/12 group-hover:text-[#FFA45B]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#F04CFF] transition group-hover:border-[#8F00FF]/45 group-hover:bg-[#8F00FF]/12 group-hover:text-[#E599FF]">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
@@ -289,7 +331,7 @@ export default function Contact() {
                       </div>
                     </div>
                     {href && (
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FFA45B]" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#E599FF]" />
                     )}
                   </div>
                 );
@@ -300,14 +342,14 @@ export default function Contact() {
                     href={href}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
-                    className="group block rounded-2xl border border-white/[0.09] bg-[#100E0D]/80 p-4 backdrop-blur-xl transition-all duration-300 hover:border-[#FF6B2B]/45 hover:bg-[#161210]/90 hover:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.85),0_0_20px_rgba(255,94,36,0.12)]"
+                    className="contact-left-card group block rounded-2xl border border-white/[0.09] bg-[#100E0D]/80 p-4 backdrop-blur-xl transition-all duration-300 hover:border-[#8F00FF]/45 hover:bg-[#161210]/90 hover:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.85),0_0_20px_rgba(143, 0, 255, 0.12)]"
                   >
                     {content}
                   </a>
                 ) : (
                   <div
                     key={label}
-                    className="rounded-2xl border border-white/[0.08] bg-[#100E0D]/70 p-4 opacity-80"
+                    className="contact-left-card rounded-2xl border border-white/[0.08] bg-[#100E0D]/70 p-4 opacity-80"
                   >
                     {content}
                   </div>
@@ -318,7 +360,7 @@ export default function Contact() {
 
           {/* Right Column: Send a Message Form + Compact Find Me Online Cards */}
           <div className="flex flex-col gap-5 lg:col-span-7">
-            <GlassPanel className="contact-reveal border-white/[0.09] bg-[#100E0D]/82 p-6 sm:p-8 lg:p-9">
+            <GlassPanel className="contact-form-panel border-white/[0.09] bg-[#100E0D]/82 p-6 sm:p-8 lg:p-9">
               <div className="mb-6">
                 <h3 className="font-display text-xl font-semibold text-white">
                   Send a Message
@@ -344,10 +386,10 @@ export default function Contact() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
+                  <div className="contact-field">
                     <label
                       htmlFor="contact-name"
-                      className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-white/55"
+                      className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8D3CE]"
                     >
                       Name
                     </label>
@@ -358,13 +400,13 @@ export default function Contact() {
                       value={formState.name}
                       onChange={handleChange}
                       placeholder="Your name"
-                      className="w-full rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#68635E] transition focus:border-[#FF6B2B]/60 focus:outline-none focus:ring-2 focus:ring-[#FF6B2B]/20"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#A8A19A] transition focus:border-[#8F00FF]/60 focus:outline-none focus:ring-2 focus:ring-[#8F00FF]/20"
                     />
                   </div>
-                  <div>
+                  <div className="contact-field">
                     <label
                       htmlFor="contact-email"
-                      className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-white/55"
+                      className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8D3CE]"
                     >
                       Email
                     </label>
@@ -375,15 +417,34 @@ export default function Contact() {
                       value={formState.email}
                       onChange={handleChange}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#68635E] transition focus:border-[#FF6B2B]/60 focus:outline-none focus:ring-2 focus:ring-[#FF6B2B]/20"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#A8A19A] transition focus:border-[#8F00FF]/60 focus:outline-none focus:ring-2 focus:ring-[#8F00FF]/20"
                     />
                   </div>
                 </div>
 
-                <div>
+                <div className="contact-field">
+                  <label
+                    htmlFor="contact-subject"
+                    className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8D3CE]"
+                  >
+                    Subject
+                  </label>
+                  <input
+                    id="contact-subject"
+                    name="subject"
+                    type="text"
+                    required
+                    value={formState.subject}
+                    onChange={handleChange}
+                    placeholder="What is this regarding?"
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#A8A19A] transition focus:border-[#8F00FF]/60 focus:outline-none focus:ring-2 focus:ring-[#8F00FF]/20"
+                  />
+                </div>
+
+                <div className="contact-field">
                   <label
                     htmlFor="contact-message"
-                    className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-white/55"
+                    className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-[#D8D3CE]"
                   >
                     Message
                   </label>
@@ -394,7 +455,7 @@ export default function Contact() {
                     value={formState.message}
                     onChange={handleChange}
                     placeholder="Write your message here..."
-                    className="w-full resize-none rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#68635E] transition focus:border-[#FF6B2B]/60 focus:outline-none focus:ring-2 focus:ring-[#FF6B2B]/20"
+                    className="w-full resize-none rounded-xl border border-white/[0.1] bg-[#080707]/85 px-4 py-3 text-sm text-white placeholder-[#A8A19A] transition focus:border-[#8F00FF]/60 focus:outline-none focus:ring-2 focus:ring-[#8F00FF]/20"
                   />
                 </div>
 
@@ -406,7 +467,7 @@ export default function Contact() {
                         ? 'border-emerald-400/25 bg-emerald-400/[0.06] text-emerald-200'
                         : status.type === 'error'
                         ? 'border-rose-400/25 bg-rose-400/[0.06] text-rose-200'
-                        : 'border-[#FF6B2B]/30 bg-[#FF6B2B]/[0.08] text-[#FFE8D6]'
+                        : 'border-[#8F00FF]/30 bg-[#8F00FF]/[0.08] text-[#FFE8D6]'
                     }`}
                   >
                     {status.type === 'success' && (
@@ -422,28 +483,30 @@ export default function Contact() {
                   </div>
                 )}
 
-                <MagneticButton>
-                  <button
-                    type="submit"
-                    disabled={status.type === 'submitting'}
-                    className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#FF4D2E] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_26px_rgba(255,77,46,0.28)] transition-all duration-300 hover:bg-[#FF6347] hover:shadow-[0_0_36px_rgba(255,77,46,0.42)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                  >
-                    <span>
-                      {status.type === 'submitting' ? 'Sending...' : 'Send Message'}
-                    </span>
-                    {status.type === 'submitting' ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    )}
-                  </button>
-                </MagneticButton>
+                <div className="contact-submit-btn">
+                  <MagneticButton>
+                    <button
+                      type="submit"
+                      disabled={status.type === 'submitting'}
+                      className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#8F00FF] px-6 py-3.5 text-sm font-medium text-white shadow-[0_0_26px_rgba(143, 0, 255, 0.28)] transition-all duration-300 hover:bg-[#A52AFF] hover:shadow-[0_0_36px_rgba(143, 0, 255, 0.42)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    >
+                      <span>
+                        {status.type === 'submitting' ? 'Sending...' : 'Send Message'}
+                      </span>
+                      {status.type === 'submitting' ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      )}
+                    </button>
+                  </MagneticButton>
+                </div>
               </form>
             </GlassPanel>
 
             {/* Compact Social Links directly below the form */}
-            <div className="contact-reveal">
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FF8A4A]/90">
+            <div>
+              <p className="contact-social-card mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#F04CFF]/90">
                 FIND ME ONLINE
               </p>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -451,7 +514,7 @@ export default function Contact() {
                   const cardInner = (
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] text-[#FF8A4A] transition-all duration-300 group-hover:border-[#FF6B2B]/50 group-hover:bg-[#FF6B2B]/14 group-hover:text-[#FFA45B]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04] text-[#F04CFF] transition-all duration-300 group-hover:border-[#8F00FF]/50 group-hover:bg-[#8F00FF]/14 group-hover:text-[#E599FF]">
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
@@ -459,7 +522,7 @@ export default function Contact() {
                           <p className="truncate text-[11px] text-[#A8A098]">{value}</p>
                         </div>
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FFA45B]" />
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#E599FF]" />
                     </div>
                   );
 
@@ -469,14 +532,14 @@ export default function Contact() {
                       href={href}
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noopener noreferrer' : undefined}
-                      className="group block rounded-2xl border border-white/[0.09] bg-[#100E0D]/80 px-4 py-3.5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF6B2B]/45 hover:bg-[#161210]/92 hover:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.88),0_0_22px_rgba(255,94,36,0.14)]"
+                      className="contact-social-card group block rounded-2xl border border-white/[0.09] bg-[#100E0D]/80 px-4 py-3.5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8F00FF]/45 hover:bg-[#161210]/92 hover:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.88),0_0_22px_rgba(143, 0, 255, 0.14)]"
                     >
                       {cardInner}
                     </a>
                   ) : (
                     <div
                       key={label}
-                      className="rounded-2xl border border-white/[0.08] bg-[#100E0D]/70 px-4 py-3.5 opacity-80"
+                      className="contact-social-card rounded-2xl border border-white/[0.08] bg-[#100E0D]/70 px-4 py-3.5 opacity-80"
                     >
                       {cardInner}
                     </div>
