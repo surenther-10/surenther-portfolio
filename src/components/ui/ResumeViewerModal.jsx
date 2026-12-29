@@ -142,7 +142,7 @@ function PdfPageCanvas({ pdfDoc, pageNum, zoom, containerWidth }) {
  * Dedicated READ-ONLY Resume Viewer modal powered by PDF.js canvas rendering.
  * Zero Download, Print, Save, Annotation, or Editing controls.
  */
-export default function ResumeViewerModal({ isOpen, onClose, pdfUrl = '/Surenther_Resume.pdf' }) {
+export default function ResumeViewerModal({ isOpen, onClose, pdfUrl = '/Surenther S resume.pdf' }) {
   const scrollAreaRef = useRef(null);
   const [pdfDoc, setPdfDoc] = useState(null);
   const [numPages, setNumPages] = useState(0);

@@ -176,7 +176,7 @@ export default function SocialDock() {
       <ResumeViewerModal
         isOpen={resumeOpen}
         onClose={() => setResumeOpen(false)}
-        pdfUrl="/Surenther_Resume.pdf"
+        pdfUrl="/Surenther S resume.pdf"
       />
     </aside>
   );

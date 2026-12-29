@@ -10,7 +10,7 @@ const aboutCards = [
     label: 'Education',
     title: 'B.Tech Computer Science and Business Systems',
     meta: 'Sri Sairam Engineering College · 2024–2028',
-    cgpa: '8.32 / 10',
+    cgpa: '8.44 / 10',
     icon: GraduationCap,
     accent: '#FF00F5',
   },

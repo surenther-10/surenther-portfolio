@@ -50,7 +50,7 @@ export const portfolioData = {
       {
         label: 'Education',
         title: 'B.Tech – Computer Science and Business Systems',
-        subtitle: 'Sri Sairam Engineering College · 2024 – 2028 · CGPA: 8.32',
+        subtitle: 'Sri Sairam Engineering College · 2024 – 2028 · CGPA: 8.44',
       },
       {
         label: 'Areas of Interest',
